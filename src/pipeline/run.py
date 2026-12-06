@@ -1,8 +1,8 @@
 """CLI entry point: extract Oracle data to Hyper and publish to Tableau Cloud.
 
 Usage:
-    python -m src.pipeline.run                    # all datasets
-    python -m src.pipeline.run coi_nhrdist_val    # single dataset
+    python -m src.pipeline.run                    # every dataset not marked skip_refresh
+    python -m src.pipeline.run coi_nhrdist_val    # single dataset (skip_refresh or not)
     python -m src.pipeline.run --extract-only     # skip upload
     python -m src.pipeline.run --no-preflight     # skip the reachability probe
 """

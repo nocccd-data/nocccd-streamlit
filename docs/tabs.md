@@ -176,6 +176,8 @@ Widget prefix: `"ksh_"`
 
 ## SCFF Awards – MIS FA Submitted (`mis_fa_submitted_scff.py`)
 
+> **Hidden since 2026-12.** This tab and the other three SCFF tabs (`mis_sp_submitted_scff.py`, `mis_sp_current_scff.py`, `cte_sx_submitted_scff.py`) are commented out of `TABS` and `home_config.py`, and their 7 datasets carry `skip_refresh: True`. The modules, SQL and tests stay, so the tabs can come back. To restore them, uncomment the imports, the `TABS` rows and the Home cards together (a card whose tab is gone breaks when clicked), then remove the 7 `skip_refresh` flags. The notes below describe the tab as it was.
+
 The tab reconciles the SCFF file CCCCO sends back against our MIS FA submission, award type by award type. The CCCCO SCFF metric definitions count Pell recipients as SF21 `GP` and Promise Grant (CCPG) recipients as SF21 `BA`/`B1`/`B2`/`B3`/`BB`/`BC`/`BD`, each with an SF22 amount > 0, as one headcount per student. They don't rank one CCPG method above another.
 
 - **Reconcile on the award-type rows** ("FA Submitted File Match Counts": ccpg, pell, other) against "SCFF File Counts". Those rows, and each expanded sub-table's Total, count every student once.
