@@ -36,7 +36,7 @@ TABS = [
     ("Fast Facts", fast_facts_render),
     ("Seat Count Report", seat_count_report_render),
     ("Class Schedule Heatmap", class_schedule_heatmap_render),
-    ("Cost of Instruction vs Paid Validation", coi_nhrdist_val_render),
+    ("Cost of Instruction vs Paid", coi_nhrdist_val_render),
     ("KPI - Persistence", kpi_persistence_render),
     ("KPI - 1st Time Applied to Enrolled", kpi_applied_to_enrolled_render),
     ("KPI - Dual Enrollment", kpi_dual_enrollment_render),
