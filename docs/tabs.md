@@ -14,7 +14,7 @@ How tabs are wired up, registered, and how they handle filters, downloads, and P
 5. **Default values**: Import from `config.py` (`from src.pipeline.config import DATASETS`) — never hardcode value lists in tab files. Look up via the dataset's `param_name`. Example: `cfg = DATASETS["your_dataset"]; _DEFAULT_VALS = cfg[cfg["param_name"]]`
 6. **Widget keys**: Use a unique prefix for all `st.session_state` keys and widget `key=` params to avoid collisions between tabs
 7. Register in `tabs/__init__.py`
-8. Add a project card in `home_config.py` — `tab_label` must exactly match the label string in `tabs.TABS` or the Home "Open" button won't navigate correctly
+8. Add a project card in `home_config.py` — `tab_label` must exactly match the label string in `tabs.TABS` or the Home "Open" button won't navigate correctly. **The Home cards and the dropdown list the same tabs in the same order** (user rule, 2026-12-06): put the card at the same position as its `TABS` row; admin-protected tabs (`PROTECTED_TABS`) get no card. `tests/test_home_cards_match_tabs.py` fails otherwise. Hiding or retiring a tab means removing both its `TABS` row and its card.
 9. Update `README.md` file tree
 
 ## Cascading sidebar filters

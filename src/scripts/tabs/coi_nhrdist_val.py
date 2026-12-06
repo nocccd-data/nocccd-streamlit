@@ -7,6 +7,17 @@ from src.scripts.data_provider import fetch_coi_nhrdist
 _DEFAULT_TERMS = DATASETS["coi_nhrdist_val"]["mis_term_id"]
 
 
+def _missing_terms(selected: list[str], df: pd.DataFrame) -> list[str]:
+    """Selected terms with no rows in ``df``, so the tab can name them.
+
+    Without this a term the published extract lacks (e.g. just after the term
+    list rolls forward, before the next refresh) silently drops out of every
+    table and total.
+    """
+    present = set(df["mis_term_id"].astype(str))
+    return sorted(t for t in selected if t not in present)
+
+
 def _process(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """Filter, aggregate, and summarize — mirrors notebook Cell 2 logic."""
     df["payamt"] = df["payamt"].fillna(0)
@@ -62,7 +73,7 @@ def _fmt_pct(x):
 
 
 def render():
-    st.header("COI vs Paid Validation")
+    st.header("Cost of Instruction vs Paid Validation")
 
     # --- Sidebar controls ---
     selected_terms = st.sidebar.multiselect(
@@ -82,6 +93,7 @@ def render():
         if df.empty:
             st.warning("No data returned for the selected terms.")
             return
+        st.session_state["coi_missing_terms"] = _missing_terms(selected_terms, df)
         agg, _, _ = _process(df)
         st.session_state["coi_agg"] = agg
 
@@ -90,6 +102,14 @@ def render():
         return
 
     agg = st.session_state["coi_agg"]
+
+    missing = st.session_state.get("coi_missing_terms", [])
+    if missing:
+        st.warning(
+            f"No data for term(s) {', '.join(missing)}: they are left out of every "
+            "table and total below. The published extract may not include them "
+            "yet (it refreshes daily)."
+        )
 
     # --- Legend ---
     st.caption(
