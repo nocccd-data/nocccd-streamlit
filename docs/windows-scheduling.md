@@ -20,7 +20,8 @@ same plain Python module you will schedule here.
 
 What the daily run does: for every dataset in `src/pipeline/config.py` that is **not**
 marked `skip_refresh: True`, it queries Oracle, writes a local `.hyper` extract, and
-publishes it to Tableau Cloud. 30 datasets as of 2026-10-06 (all 30 published that day). **143–197
+publishes it to Tableau Cloud. 30 datasets as of 2026-10-06 (all 30 published that day); 24 since
+2026-12-06, when the 7 SCFF datasets were set to `skip_refresh`. **143–197
 minutes end to end in July 2026; about 4 h by October** (2026-10-06: first publish 08:01,
 last 12:02), which leaves roughly 1 h under `run.py`'s 5 h watchdog.
 
@@ -365,7 +366,7 @@ Compare-Object (Get-Content C:\Users\<you>\scripts\run_streamlit_pipeline.ps1) `
 ```
 That exercises everything the wrapper owns — env setup, thick-mode client load, the real
 `git pull` against GitHub, DB preflight, exit-code capture, the log header/footer — and
-only skips the other 27 datasets and the publish step. A green smoke test ends with
+only skips the other datasets and the publish step. A green smoke test ends with
 `Done. 1 succeeded, 0 failed, 0 skipped of 1.` and `exit=0`.
 
 ## Step 3 — register the scheduled task
@@ -453,7 +454,7 @@ When you do want a live end-to-end test (full ~3–4h run that publishes to Tabl
 Start-ScheduledTask -TaskName "NOCCCD Pipeline Refresh"
 Get-Content "C:\Users\<you>\logs\streamlit-pipeline\nocccd-pipeline.log" -Wait -Tail 20
 ```
-A healthy run ends with `Done. 30 succeeded, 0 failed, 0 skipped of 30.` (30 as of 2026-10-06) and the wrapper
+A healthy run ends with `Done. 24 succeeded, 0 failed, 0 skipped of 24.` (24 as of 2026-12-06; 30 on 2026-10-06, 31 from 2026-10-28) and the wrapper
 appends `exit=0`. `Get-ScheduledTaskInfo` then shows `LastTaskResult 0`.
 
 ## Step 5 — tell the author to disable the Mac scheduler

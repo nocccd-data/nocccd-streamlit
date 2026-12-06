@@ -191,11 +191,13 @@ These secrets are also used by the pipeline CLI and by Streamlit Cloud at runtim
 
 The pipeline extracts data from Oracle into `.hyper` files and publishes them to the **Streamlit Data** project on Tableau Cloud.
 
-### Extract and publish all datasets
+### Extract and publish every refreshed dataset
 
 ```bash
 python -m src.pipeline.run
 ```
+
+With no arguments the run covers every dataset in `config.py` **except** those marked `skip_refresh: True` (the 7 SCFF datasets and `enrollment_dashboard`), and its exit code says nothing about them. To refresh a skipped dataset, name it: `python -m src.pipeline.run deg_scff`.
 
 ### Extract and publish a single dataset
 
@@ -371,8 +373,8 @@ streamlit run src/scripts/streamlit_app.py
 To refresh the data the app sees, run the pipeline:
 
 ```bash
-python -m src.pipeline.run            # all datasets
-python -m src.pipeline.run <dataset>  # one dataset
+python -m src.pipeline.run            # every dataset not marked skip_refresh
+python -m src.pipeline.run <dataset>  # one dataset, skip_refresh or not
 ```
 
 The pipeline is the only path that touches Oracle.
@@ -388,7 +390,7 @@ The app is deployed at [nocccd.streamlit.app](https://nocccd.streamlit.app).
 
 ### Updating cloud data
 
-When underlying Oracle data changes, re-run the pipeline to refresh the Hyper files on Tableau Cloud:
+When underlying Oracle data changes, re-run the pipeline to refresh the Hyper files on Tableau Cloud (datasets marked `skip_refresh` must be named; see above):
 
 ```bash
 python -m src.pipeline.run
