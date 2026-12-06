@@ -28,8 +28,10 @@ from .equity_analysis import render as equity_analysis_render
 from .mail_admin import render as mail_admin_render
 
 # Registry of active tabs: (label, render_function)
-# To add a tab: import its render function and append a tuple here.
+# To add a tab: import its render function and add a tuple here.
 # To retire a tab: remove its tuple (and optionally delete the module).
+# Either way, edit home_config.PROJECTS to match: the Home cards list the
+# non-admin tabs in this exact order (tests/test_home_cards_match_tabs.py).
 TABS = [
     ("Fast Facts", fast_facts_render),
     ("Seat Count Report", seat_count_report_render),
