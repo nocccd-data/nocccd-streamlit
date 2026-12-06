@@ -37,7 +37,7 @@ PROJECTS = [
         ],
     },
     {
-        "tab_label": "Cost of Instruction vs Paid Validation",
+        "tab_label": "Cost of Instruction vs Paid",
         "description": "Validates COI estimated term salaries against NHRDIST actual payments.",
         "metrics": [
             "Total estimated vs actual payments",

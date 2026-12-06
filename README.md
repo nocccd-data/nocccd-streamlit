@@ -108,7 +108,7 @@ Datasets are defined in `src/pipeline/config.py`. Each entry maps a dataset name
 |---------|----------|-----------|----|----------|
 | `fast_facts_emp` | `fast_facts_emp.sql` | `fisc_year` | `rept` | Fast Facts employee demographics |
 | `fast_facts_stu` | `fast_facts_stu.sql` | `acyr_code` | `rept` | Fast Facts student demographics |
-| `coi_nhrdist_val` | `coi_nhrdist_val.sql` | `mis_term_id` | `dwhdb` | Cost of Instruction vs Paid Validation tab (COI vs NHRDIST payroll) |
+| `coi_nhrdist_val` | `coi_nhrdist_val.sql` | `mis_term_id` | `dwhdb` | Cost of Instruction vs Paid tab (COI vs NHRDIST payroll) |
 | `deg_scff` | `deg_scff.sql` | `mis_acyr_id` | `dwhdb` | SCFF degree award source comparison (tab hidden; `skip_refresh` since 2026-12) |
 | `deg_sp_submitted` | `deg_sp_submitted.sql` | `mis_acyr_id` | `dwhdb` | MIS SP submitted degree comparison (tab hidden; `skip_refresh` since 2026-12) |
 | `deg_sp_current` | `deg_sp_current.sql` | `mis_acyr_id` | `rept` | MIS SP current degree comparison (tab hidden; `skip_refresh` since 2026-12) |
