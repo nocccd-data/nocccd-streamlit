@@ -62,7 +62,7 @@ def _fmt_pct(x):
 
 
 def render():
-    st.header("COI vs Paid Validation")
+    st.header("Cost of Instruction vs Paid Validation")
 
     # --- Sidebar controls ---
     selected_terms = st.sidebar.multiselect(

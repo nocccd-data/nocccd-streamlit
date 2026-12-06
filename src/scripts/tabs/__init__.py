@@ -34,11 +34,11 @@ TABS = [
     ("Fast Facts", fast_facts_render),
     ("Seat Count Report", seat_count_report_render),
     ("Class Schedule Heatmap", class_schedule_heatmap_render),
+    ("Cost of Instruction vs Paid Validation", coi_nhrdist_val_render),
     ("KPI - Persistence", kpi_persistence_render),
     ("KPI - 1st Time Applied to Enrolled", kpi_applied_to_enrolled_render),
     ("KPI - Dual Enrollment", kpi_dual_enrollment_render),
     ("KPI - Student Headcount by Type", kpi_styp_headcount_render),
-    ("COI vs NHRDIST Validation", coi_nhrdist_val_render),
     # Hidden 2026-12; see the note on the imports above.
     # ("SCFF Degrees - MIS SP Submitted", mis_sp_submitted_scff_render),
     # ("SCFF Degrees - MIS SP Current", mis_sp_current_scff_render),

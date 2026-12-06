@@ -37,6 +37,16 @@ PROJECTS = [
         ],
     },
     {
+        "tab_label": "Cost of Instruction vs Paid Validation",
+        "description": "Validates COI estimated term salaries against NHRDIST actual payments.",
+        "metrics": [
+            "Total estimated vs actual payments",
+            "Payment difference by term",
+            "Top outlier employees",
+            "Match status breakdown",
+        ],
+    },
+    {
         "tab_label": "KPI - Persistence",
         "description": "Fall-to-spring and fall-to-fall persistence rates across all three campuses.",
         "metrics": [
@@ -72,16 +82,6 @@ PROJECTS = [
             "Special admit and dual enrollment as one combined type",
             "NOCE noncredit headcount",
             "Change since the first selected Fall",
-        ],
-    },
-    {
-        "tab_label": "COI vs NHRDIST Validation",
-        "description": "Validates COI estimated term salaries against NHRDIST actual payments.",
-        "metrics": [
-            "Total estimated vs actual payments",
-            "Payment difference by term",
-            "Top outlier employees",
-            "Match status breakdown",
         ],
     },
     # SCFF cards hidden 2026-12 along with their tabs (see the note in
