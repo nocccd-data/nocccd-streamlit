@@ -21,7 +21,7 @@ DATASETS = {
     },
     "coi_nhrdist_val": {
         "sql_file": "coi_nhrdist_val.sql",
-        "mis_term_id": ["243", "245", "247", "253", "255", "257"],
+        "mis_term_id": ["247", "253", "255", "257", "263", "265"],
         "param_name": "mis_term_id",
         "db_section": "dwhdb",
     },
