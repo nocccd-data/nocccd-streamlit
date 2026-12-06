@@ -63,10 +63,10 @@ nocccd-streamlit/
 │   │       ├── kpi_dual_enrollment.py
 │   │       ├── kpi_styp_headcount.py
 │   │       ├── coi_nhrdist_val.py
-│   │       ├── mis_sp_submitted_scff.py
-│   │       ├── mis_sp_current_scff.py
-│   │       ├── mis_fa_submitted_scff.py
-│   │       ├── cte_sx_submitted_scff.py
+│   │       ├── mis_sp_submitted_scff.py   # hidden from the app since 2026-12
+│   │       ├── mis_sp_current_scff.py     # hidden from the app since 2026-12
+│   │       ├── mis_fa_submitted_scff.py   # hidden from the app since 2026-12
+│   │       ├── cte_sx_submitted_scff.py   # hidden from the app since 2026-12
 │   │       ├── bot_helpers.py
 │   │       ├── bot_excel_helpers.py
 │   │       ├── bot_goal1_students.py
@@ -109,13 +109,13 @@ Datasets are defined in `src/pipeline/config.py`. Each entry maps a dataset name
 | `fast_facts_emp` | `fast_facts_emp.sql` | `fisc_year` | `rept` | Fast Facts employee demographics |
 | `fast_facts_stu` | `fast_facts_stu.sql` | `acyr_code` | `rept` | Fast Facts student demographics |
 | `coi_nhrdist_val` | `coi_nhrdist_val.sql` | `mis_term_id` | `dwhdb` | COI vs NHRDIST payroll validation |
-| `deg_scff` | `deg_scff.sql` | `mis_acyr_id` | `dwhdb` | SCFF degree award source comparison |
-| `deg_sp_submitted` | `deg_sp_submitted.sql` | `mis_acyr_id` | `dwhdb` | MIS SP submitted degree comparison |
-| `deg_sp_current` | `deg_sp_current.sql` | `mis_acyr_id` | `rept` | MIS SP current degree comparison |
-| `deg_fa_scff` | `deg_fa_scff.sql` | `mis_acyr_id` | `dwhdb` | SCFF financial-aid award source comparison |
-| `deg_fa_submitted` | `deg_fa_submitted.sql` | `mis_acyr_id` | `dwhdb` | MIS FA submitted award comparison |
-| `cte_scff` | `cte_scff.sql` | `mis_acyr_id` | `dwhdb` | SCFF CTE award source comparison |
-| `cte_sx_submitted` | `cte_sx_submitted.sql` | `mis_acyr_id` | `dwhdb` | MIS SX submitted CTE comparison |
+| `deg_scff` | `deg_scff.sql` | `mis_acyr_id` | `dwhdb` | SCFF degree award source comparison (tab hidden; `skip_refresh` since 2026-12) |
+| `deg_sp_submitted` | `deg_sp_submitted.sql` | `mis_acyr_id` | `dwhdb` | MIS SP submitted degree comparison (tab hidden; `skip_refresh` since 2026-12) |
+| `deg_sp_current` | `deg_sp_current.sql` | `mis_acyr_id` | `rept` | MIS SP current degree comparison (tab hidden; `skip_refresh` since 2026-12) |
+| `deg_fa_scff` | `deg_fa_scff.sql` | `mis_acyr_id` | `dwhdb` | SCFF financial-aid award source comparison (tab hidden; `skip_refresh` since 2026-12) |
+| `deg_fa_submitted` | `deg_fa_submitted.sql` | `mis_acyr_id` | `dwhdb` | MIS FA submitted award comparison (tab hidden; `skip_refresh` since 2026-12) |
+| `cte_scff` | `cte_scff.sql` | `mis_acyr_id` | `dwhdb` | SCFF CTE award source comparison (tab hidden; `skip_refresh` since 2026-12) |
+| `cte_sx_submitted` | `cte_sx_submitted.sql` | `mis_acyr_id` | `dwhdb` | MIS SX submitted CTE comparison (tab hidden; `skip_refresh` since 2026-12) |
 | `class_schedule_heatmap` | `class_schedule_heatmap.sql` | `mis_term_id` | `dwhdb` | Class Schedule Heatmap tab |
 | `kpi_persistence` | `kpi_persistence.sql` | `mis_term_id` | `dwhdb` | KPI - Persistence tab |
 | `kpi_applied_to_enrolled` | `kpi_applied_to_enrolled.sql` | `mis_term_id` | `dwhdb` | KPI - 1st Time Applied to Enrolled tab |
@@ -191,11 +191,13 @@ These secrets are also used by the pipeline CLI and by Streamlit Cloud at runtim
 
 The pipeline extracts data from Oracle into `.hyper` files and publishes them to the **Streamlit Data** project on Tableau Cloud.
 
-### Extract and publish all datasets
+### Extract and publish every refreshed dataset
 
 ```bash
 python -m src.pipeline.run
 ```
+
+With no arguments the run covers every dataset in `config.py` **except** those marked `skip_refresh: True` (the 7 SCFF datasets and `enrollment_dashboard`), and its exit code says nothing about them. To refresh a skipped dataset, name it: `python -m src.pipeline.run deg_scff`.
 
 ### Extract and publish a single dataset
 
@@ -371,8 +373,8 @@ streamlit run src/scripts/streamlit_app.py
 To refresh the data the app sees, run the pipeline:
 
 ```bash
-python -m src.pipeline.run            # all datasets
-python -m src.pipeline.run <dataset>  # one dataset
+python -m src.pipeline.run            # every dataset not marked skip_refresh
+python -m src.pipeline.run <dataset>  # one dataset, skip_refresh or not
 ```
 
 The pipeline is the only path that touches Oracle.
@@ -388,7 +390,7 @@ The app is deployed at [nocccd.streamlit.app](https://nocccd.streamlit.app).
 
 ### Updating cloud data
 
-When underlying Oracle data changes, re-run the pipeline to refresh the Hyper files on Tableau Cloud:
+When underlying Oracle data changes, re-run the pipeline to refresh the Hyper files on Tableau Cloud (datasets marked `skip_refresh` must be named; see above):
 
 ```bash
 python -m src.pipeline.run
