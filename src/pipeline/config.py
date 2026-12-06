@@ -25,43 +25,55 @@ DATASETS = {
         "param_name": "mis_term_id",
         "db_section": "dwhdb",
     },
+    # The 7 SCFF datasets below fed the 4 SCFF tabs, hidden 2026-12 (see the
+    # note in src/scripts/tabs/__init__.py). They stay defined -- the tab
+    # modules and their tests read this config on import -- but skip the
+    # daily refresh. Run one by hand if needed:
+    #   python -m src.pipeline.run deg_scff
     "deg_scff": {
+        "skip_refresh": True,
         "sql_file": "deg_scff.sql",
         "mis_acyr_id": ["220", "230", "240", "250"],
         "param_name": "mis_acyr_id",
         "db_section": "dwhdb",
     },
     "deg_sp_submitted": {
+        "skip_refresh": True,
         "sql_file": "deg_sp_submitted.sql",
         "mis_acyr_id": ["220", "230", "240", "250"],
         "param_name": "mis_acyr_id",
         "db_section": "dwhdb",
     },
     "deg_sp_current": {
+        "skip_refresh": True,
         "sql_file": "deg_sp_current.sql",
         "mis_acyr_id": ["240", "250"],
         "param_name": "mis_acyr_id",
         "db_section": "rept",
     },
     "deg_fa_scff": {
+        "skip_refresh": True,
         "sql_file": "deg_fa_scff.sql",
         "mis_acyr_id": ["220", "230", "240", "250"],
         "param_name": "mis_acyr_id",
         "db_section": "dwhdb",
     },
     "deg_fa_submitted": {
+        "skip_refresh": True,
         "sql_file": "deg_fa_submitted.sql",
         "mis_acyr_id": ["220", "230", "240", "250"],
         "param_name": "mis_acyr_id",
         "db_section": "dwhdb",
     },
     "cte_scff": {
+        "skip_refresh": True,
         "sql_file": "cte_scff.sql",
         "mis_acyr_id": ["230", "240", "250"],
         "param_name": "mis_acyr_id",
         "db_section": "dwhdb",
     },
     "cte_sx_submitted": {
+        "skip_refresh": True,
         "sql_file": "cte_sx_submitted.sql",
         "mis_acyr_id": ["230", "240", "250"],
         "param_name": "mis_acyr_id",

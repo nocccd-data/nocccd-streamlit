@@ -84,42 +84,45 @@ PROJECTS = [
             "Match status breakdown",
         ],
     },
-    {
-        "tab_label": "SCFF Degrees - MIS SP Submitted",
-        "description": "Compares MIS SP Submitted records against SCFF financial-aid awards.",
-        "metrics": [
-            "SCFF degree counts by DICD",
-            "MIS SP submitted vs SCFF match rates",
-            "Unmatched record detail",
-        ],
-    },
-    {
-        "tab_label": "SCFF Degrees - MIS SP Current",
-        "description": "Compares MIS SP Current records against SCFF financial-aid awards.",
-        "metrics": [
-            "SCFF degree counts by DICD",
-            "MIS SP current vs SCFF match rates",
-            "Unmatched record detail",
-        ],
-    },
-    {
-        "tab_label": "SCFF Awards - MIS FA Submitted",
-        "description": "Compares MIS FA Submitted records against SCFF financial-aid awards.",
-        "metrics": [
-            "SCFF award counts by DICD",
-            "MIS FA submitted vs SCFF match rates",
-            "Unmatched record detail",
-        ],
-    },
-    {
-        "tab_label": "SCFF CTE - MIS SX Submitted",
-        "description": "Compares MIS SX Submitted records against SCFF CTE awards.",
-        "metrics": [
-            "SCFF CTE counts by DICD",
-            "MIS SX submitted vs SCFF match rates",
-            "Unmatched record detail",
-        ],
-    },
+    # SCFF cards hidden 2026-12 along with their tabs (see the note in
+    # tabs/__init__.py). A card whose tab is gone would break on click, so
+    # restore these together with the TABS rows.
+    # {
+    #     "tab_label": "SCFF Degrees - MIS SP Submitted",
+    #     "description": "Compares MIS SP Submitted records against SCFF financial-aid awards.",
+    #     "metrics": [
+    #         "SCFF degree counts by DICD",
+    #         "MIS SP submitted vs SCFF match rates",
+    #         "Unmatched record detail",
+    #     ],
+    # },
+    # {
+    #     "tab_label": "SCFF Degrees - MIS SP Current",
+    #     "description": "Compares MIS SP Current records against SCFF financial-aid awards.",
+    #     "metrics": [
+    #         "SCFF degree counts by DICD",
+    #         "MIS SP current vs SCFF match rates",
+    #         "Unmatched record detail",
+    #     ],
+    # },
+    # {
+    #     "tab_label": "SCFF Awards - MIS FA Submitted",
+    #     "description": "Compares MIS FA Submitted records against SCFF financial-aid awards.",
+    #     "metrics": [
+    #         "SCFF award counts by DICD",
+    #         "MIS FA submitted vs SCFF match rates",
+    #         "Unmatched record detail",
+    #     ],
+    # },
+    # {
+    #     "tab_label": "SCFF CTE - MIS SX Submitted",
+    #     "description": "Compares MIS SX Submitted records against SCFF CTE awards.",
+    #     "metrics": [
+    #         "SCFF CTE counts by DICD",
+    #         "MIS SX submitted vs SCFF match rates",
+    #         "Unmatched record detail",
+    #     ],
+    # },
     {
         "tab_label": "BOT Goal 1 - Students",
         "description": "Board of Trustees Goal 1 — Student enrollment headcount trends by campus.",

@@ -126,9 +126,9 @@ common reason the full run fails after the extract-only check passed.
 
 Only once *both* are green, do a full dry run of the real thing:
 ```powershell
-.\.venv\Scripts\python.exe -m src.pipeline.run --extract-only    # all 28, no upload; ~2–3h
+.\.venv\Scripts\python.exe -m src.pipeline.run --extract-only    # all 24, no upload; ~2–3h
 ```
-Expect `Done. 30 succeeded, 0 failed, 0 skipped of 30.` and exit `0` (30 as of 2026-10-06: the count is the datasets in `config.py` without `skip_refresh`).
+Expect `Done. 24 succeeded, 0 failed, 0 skipped of 24.` and exit `0` (24 as of 2026-12-06, down from 31 when the 7 SCFF datasets were set to `skip_refresh`: the count is the datasets in `config.py` without `skip_refresh`).
 
 ### Exit codes `run.py` returns (you will key alerting off these)
 | Code | Meaning |
@@ -477,3 +477,6 @@ Step 5). Report back that Windows is live so they can run that. *(Done 2026-09-3
   to run those on Windows too, they need their output paths fixed first — flag it then.
 - `enrollment_dashboard` is intentionally `skip_refresh: True` (its source MV was
   dropped); the no-arg run already excludes it. Leave it alone.
+- The 7 SCFF datasets (`deg_scff`, `deg_sp_submitted`, `deg_sp_current`, `deg_fa_scff`,
+  `deg_fa_submitted`, `cte_scff`, `cte_sx_submitted`) are `skip_refresh: True` since
+  2026-12, when their 4 tabs were hidden. The no-arg run excludes them too.

@@ -188,7 +188,7 @@ launchctl kickstart -k gui/$(id -u)/com.nocccd.pipeline.refresh
 # Watch the log:
 tail -f ~/Library/Logs/nocccd-pipeline.log
 ```
-A healthy run ended with `Done. 28 succeeded, 0 failed, 0 skipped of 28.` (28 datasets then; 30 as of 2026-10-06).
+A healthy run ended with `Done. 28 succeeded, 0 failed, 0 skipped of 28.` (28 datasets then; 30 as of 2026-10-06; 24 as of 2026-12-06, after the 7 SCFF datasets were set to `skip_refresh`).
 
 If a run appears wedged (no log growth for a long time and a PID still shown by
 `launchctl list`), kill it so it stops blocking the schedule:
