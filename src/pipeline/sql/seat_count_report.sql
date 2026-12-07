@@ -134,7 +134,7 @@ WITH
             -- course-term 202410-202715 (15,079; 193 aliased) on 2026-12-07.
             COALESCE(
                 (SELECT MAX(ca.scrcals_crse_alias) KEEP (DENSE_RANK LAST ORDER BY ca.scrcals_term_code_eff)
-                 FROM scrcals ca
+                 FROM saturn.scrcals ca
                  WHERE ca.scrcals_subj_code = c.subject_code
                    AND ca.scrcals_crse_numb = c.course_number
                    AND ca.scrcals_term_code_eff <= c.term_code),
