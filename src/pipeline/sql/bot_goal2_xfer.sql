@@ -84,29 +84,31 @@ WITH
                  ELSE COALESCE(b.spbpers_sex, 'N')
              END) AS gender,
             CASE
-                WHEN baninst1.fz_get_student_ipeds_ethnicity(b.spbpers_pidm) = 'A'
+                WHEN ds.ipeds_ethnicity = 'A'
                     THEN 'Asian'
-                WHEN baninst1.fz_get_student_ipeds_ethnicity(b.spbpers_pidm) = 'B'
+                WHEN ds.ipeds_ethnicity = 'B'
                     THEN 'Black or African American'
-                WHEN baninst1.fz_get_student_ipeds_ethnicity(b.spbpers_pidm) = 'H'
+                WHEN ds.ipeds_ethnicity = 'H'
                     THEN 'Hispanic or Latino'
-                WHEN baninst1.fz_get_student_ipeds_ethnicity(b.spbpers_pidm) = 'N'
+                WHEN ds.ipeds_ethnicity = 'N'
                     THEN 'American Indian or Alaska Native'
-                WHEN baninst1.fz_get_student_ipeds_ethnicity(b.spbpers_pidm) = 'P'
+                WHEN ds.ipeds_ethnicity = 'P'
                     THEN 'Pacific Islander or Native Hawaiian'
-                WHEN baninst1.fz_get_student_ipeds_ethnicity(b.spbpers_pidm) = 'T'
+                WHEN ds.ipeds_ethnicity = 'T'
                     THEN 'Multiethnicity'
-                WHEN baninst1.fz_get_student_ipeds_ethnicity(b.spbpers_pidm) = 'W'
+                WHEN ds.ipeds_ethnicity = 'W'
                     THEN 'White Non-Hispanic'
-                WHEN baninst1.fz_get_student_ipeds_ethnicity(b.spbpers_pidm) = 'F'
+                WHEN ds.ipeds_ethnicity = 'F'
                     THEN 'Filipino'
-                WHEN baninst1.fz_get_student_ipeds_ethnicity(b.spbpers_pidm) = 'X'
+                WHEN ds.ipeds_ethnicity = 'X'
                     THEN 'Unreported'
                 ELSE 'Unreported'
             END AS race_description
         FROM dwh.scff_xfer@dwhdb.nocccd.edu a
             INNER JOIN saturn.spbpers b
                 ON (a.student_id = b.spbpers_ssn)
+            LEFT JOIN edw_prod.dim_student@dwhdb.nocccd.edu ds
+                ON (b.spbpers_pidm = ds.student_id)
     )
 SELECT
     b.levl_code AS camp_code,
