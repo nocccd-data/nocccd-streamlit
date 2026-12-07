@@ -33,11 +33,12 @@ WITH
                 SUBSTR(shrdgmr.shrdgmr_coll_code_1, 1, 1) AS camp_code,
                 stvterm.stvterm_acyr_code,
                 shrdgmr.shrdgmr_degc_code,
-                SUBSTR(baninst1.f_get_desc_fnc('STVDEGS', shrdgmr.shrdgmr_degs_code, 30), 1,
-                       30) AS status
+                SUBSTR(stvdegs.stvdegs_desc, 1, 30) AS status
             FROM saturn.shrdgmr shrdgmr
                 LEFT JOIN saturn.stvterm stvterm
                     ON (shrdgmr.shrdgmr_term_code_completed = stvterm.stvterm_code)
+                LEFT JOIN saturn.stvdegs stvdegs
+                    ON (shrdgmr.shrdgmr_degs_code = stvdegs.stvdegs_code)
             WHERE shrdgmr.shrdgmr_degc_code IN ('BS', 'BA')
         )
         WHERE rnum = 1

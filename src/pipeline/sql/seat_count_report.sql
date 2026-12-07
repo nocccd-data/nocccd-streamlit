@@ -128,10 +128,17 @@ WITH
             c.term_code,
             a.term_title,
             c.crn,
-            sckcsin.f_get_course_alias(
-                c.subject_code,
-                c.course_number,
-                c.term_code
+            -- Inline copy of sckcsin.f_get_course_alias (package body not
+            -- visible to JAHN): the SCRCALS alias in effect for the term,
+            -- else the course number. Matched the function for every
+            -- course-term 202410-202715 (15,079; 193 aliased) on 2026-12-07.
+            COALESCE(
+                (SELECT MAX(ca.scrcals_crse_alias) KEEP (DENSE_RANK LAST ORDER BY ca.scrcals_term_code_eff)
+                 FROM scrcals ca
+                 WHERE ca.scrcals_subj_code = c.subject_code
+                   AND ca.scrcals_crse_numb = c.course_number
+                   AND ca.scrcals_term_code_eff <= c.term_code),
+                c.course_number
             ) AS crse_alias,
             SUBSTR(c.campus_code, 1, 1) AS campus_code,
             CASE
@@ -145,20 +152,20 @@ WITH
                     CASE
                         WHEN c.subject_code LIKE 'IHS%'
                             OR c.subject_code LIKE 'ABE%'
-                                AND fz_get_course_division(c.subject_code, c.course_number, c.term_code) != 'EMER'
+                                AND c.division_code != 'EMER'
                             THEN 'Basic Skills'
-                        WHEN fz_get_course_division(c.subject_code, c.course_number, c.term_code)
+                        WHEN c.division_code
                             IN ('VBMT', 'VMDC', 'CPLB', 'COMP', 'VECE', 'VELE', 'VFSR', 'VMED', 'VPHM', 'VMDA', 'VBOT',
                                 'WFPR',
                                 'PARN',
                                 'VBSK', 'VCIS', 'VBUS', 'VBSO', 'MEDO')
                             THEN 'CTE'
-                        WHEN fz_get_course_division(c.subject_code, c.course_number, c.term_code)
+                        WHEN c.division_code
                             IN ('DSPS', 'DSPB', 'VBRT')
                             THEN 'DSS'
                         WHEN c.subject_code IN ('ESLA', 'ESLM')
                             THEN 'ESL'
-                        WHEN fz_get_course_division(c.subject_code, c.course_number, c.term_code) IN ('EMER', 'LEAP')
+                        WHEN c.division_code IN ('EMER', 'LEAP')
                             THEN 'LEAP'
                     END)
                 ELSE c.division_desc
