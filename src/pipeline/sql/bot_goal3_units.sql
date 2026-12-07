@@ -98,24 +98,24 @@ SELECT
              THEN 'NB'
          ELSE COALESCE(d.spbpers_sex, 'N')
      END) AS gender,
-    CASE
-        WHEN baninst1.fz_get_student_ipeds_ethnicity(a.pidm) = 'A'
+    CASE COALESCE(ds.ipeds_ethnicity, baninst1.fz_get_student_ipeds_ethnicity(a.pidm))
+        WHEN 'A'
             THEN 'Asian'
-        WHEN baninst1.fz_get_student_ipeds_ethnicity(a.pidm) = 'B'
+        WHEN 'B'
             THEN 'Black or African American'
-        WHEN baninst1.fz_get_student_ipeds_ethnicity(a.pidm) = 'H'
+        WHEN 'H'
             THEN 'Hispanic or Latino'
-        WHEN baninst1.fz_get_student_ipeds_ethnicity(a.pidm) = 'N'
+        WHEN 'N'
             THEN 'American Indian or Alaska Native'
-        WHEN baninst1.fz_get_student_ipeds_ethnicity(a.pidm) = 'P'
+        WHEN 'P'
             THEN 'Pacific Islander or Native Hawaiian'
-        WHEN baninst1.fz_get_student_ipeds_ethnicity(a.pidm) = 'T'
+        WHEN 'T'
             THEN 'Multiethnicity'
-        WHEN baninst1.fz_get_student_ipeds_ethnicity(a.pidm) = 'W'
+        WHEN 'W'
             THEN 'White Non-Hispanic'
-        WHEN baninst1.fz_get_student_ipeds_ethnicity(a.pidm) = 'F'
+        WHEN 'F'
             THEN 'Filipino'
-        WHEN baninst1.fz_get_student_ipeds_ethnicity(a.pidm) = 'X'
+        WHEN 'X'
             THEN 'Unreported'
         ELSE 'Unreported'
     END AS race_description,
@@ -125,6 +125,8 @@ FROM cte_shrdgmr a
         ON (a.acyr_code = n.stvacyr_code)
     INNER JOIN spbpers d
         ON (a.pidm = d.spbpers_pidm)
+    LEFT JOIN edw_prod.dim_student@dwhdb.nocccd.edu ds
+        ON (a.pidm = ds.student_id)
     INNER JOIN sum_shrtgpa c
         ON (a.pidm = c.pidm
         AND a.camp_code = c.camp_code)

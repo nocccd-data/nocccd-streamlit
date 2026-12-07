@@ -50,24 +50,24 @@ WITH
                          THEN 'NB'
                      ELSE COALESCE(d.spbpers_sex, 'N')
                  END) AS gender,
-                CASE
-                    WHEN baninst1.fz_get_student_ipeds_ethnicity(r.sfrstcr_pidm) = 'A'
+                CASE COALESCE(ds.ipeds_ethnicity, baninst1.fz_get_student_ipeds_ethnicity(r.sfrstcr_pidm))
+                    WHEN 'A'
                         THEN 'Asian'
-                    WHEN baninst1.fz_get_student_ipeds_ethnicity(r.sfrstcr_pidm) = 'B'
+                    WHEN 'B'
                         THEN 'Black or African American'
-                    WHEN baninst1.fz_get_student_ipeds_ethnicity(r.sfrstcr_pidm) = 'H'
+                    WHEN 'H'
                         THEN 'Hispanic or Latino'
-                    WHEN baninst1.fz_get_student_ipeds_ethnicity(r.sfrstcr_pidm) = 'N'
+                    WHEN 'N'
                         THEN 'American Indian or Alaska Native'
-                    WHEN baninst1.fz_get_student_ipeds_ethnicity(r.sfrstcr_pidm) = 'P'
+                    WHEN 'P'
                         THEN 'Pacific Islander or Native Hawaiian'
-                    WHEN baninst1.fz_get_student_ipeds_ethnicity(r.sfrstcr_pidm) = 'T'
+                    WHEN 'T'
                         THEN 'Multiethnicity'
-                    WHEN baninst1.fz_get_student_ipeds_ethnicity(r.sfrstcr_pidm) = 'W'
+                    WHEN 'W'
                         THEN 'White Non-Hispanic'
-                    WHEN baninst1.fz_get_student_ipeds_ethnicity(r.sfrstcr_pidm) = 'F'
+                    WHEN 'F'
                         THEN 'Filipino'
-                    WHEN baninst1.fz_get_student_ipeds_ethnicity(r.sfrstcr_pidm) = 'X'
+                    WHEN 'X'
                         THEN 'Unreported'
                     ELSE 'Unreported'
                 END AS race_description,
@@ -86,6 +86,8 @@ WITH
                     )
                 INNER JOIN spbpers d
                     ON (r.sfrstcr_pidm = d.spbpers_pidm)
+                LEFT JOIN edw_prod.dim_student@dwhdb.nocccd.edu ds
+                    ON (r.sfrstcr_pidm = ds.student_id)
             WHERE t.stvterm_acyr_code = :acyr_code
               AND SUBSTR(r.sfrstcr_camp_code, 1, 1) IN ('1', '2')
               AND v.stvrsts_voice_type IN ('R', 'W')
