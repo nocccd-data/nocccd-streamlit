@@ -23,7 +23,24 @@ marked `skip_refresh: True`, it queries Oracle, writes a local `.hyper` extract,
 publishes it to Tableau Cloud. 30 datasets as of 2026-10-06 (all 30 published that day); 24 since
 2026-12-06, when the 7 SCFF datasets were set to `skip_refresh`. **143–197
 minutes end to end in July 2026; about 4 h by October** (2026-10-06: first publish 08:01,
-last 12:02), which leaves roughly 1 h under `run.py`'s 5 h watchdog.
+last 12:02). **About 1 h 10 m since PRs #44 and #45** replaced the per-row Banner functions
+with edw_prod joins (2026-12-08: 07:00:01–08:08:51), well under `run.py`'s 5 h watchdog.
+
+**When it runs: 08:45 local time** (since 2026-12-08). Two things set that time:
+- **The edw_prod dbt build** (nocccd-flexit-docker-deploy) runs about 05:00–08:20 PT and
+  rebuilds `dim_student` and `dim_section`, which the pipeline reads. A query that reaches a
+  table while dbt swaps it can fail with ORA-00942 or ORA-08103 (`docs/pipeline.md`). The
+  swap time moves from day to day: `dim_student` finished at 07:31 on 2026-12-07 and at
+  07:44 on 2026-12-08.
+- **The Tableau token.** nocccd-tableau's personnel refresh signs in with the same Personal
+  Access Token at 07:00 and is done in a few minutes. A second sign-in kills the first, so
+  the two must not overlap. nocccd-tableau keeps its own sign-ins out of 08:00–13:00 PT.
+
+Earlier times: 12:00 at the cutover in August 2026, then 08:00 from September, when REPT
+slowed after ~10:00. From 2026-11-01 to 2026-12-08 it really ran at 07:00, while Task
+Scheduler still showed "At 8:00 AM": the trigger had "Synchronize across time zones" on, so
+it was pinned to 15:00 UTC and moved an hour when daylight saving time ended. Step 3 shows
+how to store the time so it follows the local clock.
 
 ## Before you schedule anything: prerequisites this repo does NOT contain
 
@@ -127,7 +144,7 @@ common reason the full run fails after the extract-only check passed.
 
 Only once *both* are green, do a full dry run of the real thing:
 ```powershell
-.\.venv\Scripts\python.exe -m src.pipeline.run --extract-only    # all 24, no upload; ~2–3h
+.\.venv\Scripts\python.exe -m src.pipeline.run --extract-only    # all 24, no upload; about 1 h
 ```
 Expect `Done. 24 succeeded, 0 failed, 0 skipped of 24.` and exit `0` (24 as of 2026-12-06, down from 31 when the 7 SCFF datasets were set to `skip_refresh`: the count is the datasets in `config.py` without `skip_refresh`).
 
@@ -297,7 +314,7 @@ Added 2026-08-02. Without it the box silently drifts: SQL and dataset changes me
 "run before task X" ordering, so a separate pull task would fire a few minutes early and
 *hope* it finished. The failure mode is bad: git rewriting `src/pipeline/*.sql` while
 Python is already mid-run reading those files per dataset. Inline gives a hard sequencing
-guarantee, one log, and one exit code. The pull adds seconds to a ~3–4h run, so the existing
+guarantee, one log, and one exit code. The pull adds seconds to a run of about 1 h, so the existing
 `-ExecutionTimeLimit 6h` still fits.
 
 Four details are load-bearing:
@@ -337,7 +354,7 @@ trigger):
 just today. The warning sits directly above the `ImportError` it explains — run the pip
 install by hand.
 
-Test the wrapper by itself once (it will do a full ~3–4h run and log to `$LogDir`):
+Test the wrapper by itself once (it will do a full run, about 1 h 10 m, and log to `$LogDir`):
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Users\<you>\scripts\run_streamlit_pipeline.ps1
 ```
@@ -347,7 +364,7 @@ Watch it in a second window — the launching window sits silent for the whole r
 Get-Content "C:\Users\<you>\logs\streamlit-pipeline\nocccd-pipeline.log" -Wait -Tail 30
 ```
 
-**Faster: smoke-test the wrapper in ~10 seconds instead of ~3 hours.** When you have only
+**Faster: smoke-test the wrapper in ~10 seconds instead of an hour.** When you have only
 changed the *wrapper* (env vars, the git step, logging) and not the pipeline, you do not
 need a full run to validate it. Copy the script and swap two lines — the log path, so you
 don't pollute the real log, and the Python arguments, so it does one tiny dataset with no
@@ -383,11 +400,12 @@ $Script = "C:\Users\<you>\scripts\run_streamlit_pipeline.ps1"
 $action  = New-ScheduledTaskAction -Execute "powershell.exe" `
     -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$Script`""
 
-# Start early: in Sept 2026 REPT slowed sharply after ~10:00 and the noon runs hit the
-# 5h watchdog. The cutover used 12:00PM; see Goal for the observed run times.
-$trigger = New-ScheduledTaskTrigger -Daily -At "8:00AM"
-# Already registered at another time? Change just the trigger:
-#   Set-ScheduledTask -TaskName "NOCCCD Pipeline Refresh" -Trigger (New-ScheduledTaskTrigger -Daily -At "8:00AM")
+# 08:45: after the edw_prod dbt build and the 07:00 personnel refresh (see Goal).
+$trigger = New-ScheduledTaskTrigger -Daily -At "8:45AM"
+# -At stores the time in UTC (Windows PowerShell 5.1 gives 2026-12-08T16:45:00Z). A trigger
+# stored with a zone has "Synchronize across time zones" on: it fires at that UTC instant,
+# an hour off local time for half the year. Store the local clock time instead:
+$trigger.StartBoundary = (Get-Date "8:45AM").ToString("s")
 
 # One line on purpose: a `#` comment after a line-continuation backtick breaks the
 # continuation, and PowerShell then parses each -Parameter as its own command
@@ -405,6 +423,22 @@ Register-ScheduledTask -TaskName "NOCCCD Pipeline Refresh" `
     -Password $cred.GetNetworkCredential().Password `
     -RunLevel Limited
 ```
+
+**Changing only the time.** Build `$trigger` with the same two lines, then
+`Set-ScheduledTask`. The task stores your password, so it must be given again. This is how
+the task moved to 08:45 on 2026-12-08:
+```powershell
+$trigger = New-ScheduledTaskTrigger -Daily -At "8:45AM"
+$trigger.StartBoundary = (Get-Date "8:45AM").ToString("s")
+$user = (Get-ScheduledTask -TaskName "NOCCCD Pipeline Refresh").Principal.UserId
+$cred = Get-Credential -UserName $user -Message "Password stored in the task"
+Set-ScheduledTask -TaskName "NOCCCD Pipeline Refresh" -Trigger $trigger `
+    -User $cred.UserName -Password $cred.GetNetworkCredential().Password
+# Check: a plain local time such as 2026-12-08T08:45:00, with no Z or -08:00 at the end
+(Get-ScheduledTask -TaskName "NOCCCD Pipeline Refresh").Triggers[0].StartBoundary
+```
+In the Task Scheduler window instead: the task's Properties, Triggers, Edit; untick
+"Synchronize across time zones", set the time, then OK and enter the password.
 
 Why these settings — each maps to a lesson from the Mac side:
 - **`-ExecutionTimeLimit 6h`** is Task Scheduler's own "stop if it runs longer than."
@@ -449,7 +483,7 @@ Disable-ScheduledTask -TaskName "NOCCCD Pipeline Refresh"
 Enable-ScheduledTask  -TaskName "NOCCCD Pipeline Refresh"
 ```
 
-When you do want a live end-to-end test (full ~3–4h run that publishes to Tableau):
+When you do want a live end-to-end test (a full run of about 1 h 10 m that publishes to Tableau):
 ```powershell
 Start-ScheduledTask -TaskName "NOCCCD Pipeline Refresh"
 Get-Content "C:\Users\<you>\logs\streamlit-pipeline\nocccd-pipeline.log" -Wait -Tail 20
