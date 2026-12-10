@@ -212,14 +212,14 @@ DATASETS = {
     },
     "bot_goal2_wage": {
         "sql_file": "bot_goal2_wage.sql",
-        "acyr_code": ["2019", "2020", "2021", "2022", "2023"],
+        "acyr_code": ["2020", "2021", "2022", "2023", "2024"],
         "ref_acyr_code": ["2017"],  # +1 display shift renders this as 2018-19
         "param_name": "acyr_code",
         "db_section": "rept",
     },
     "bot_goal2_wage_denom": {
         "sql_file": "bot_goal2_wage_denom.sql",
-        "acyr_code": ["2019", "2020", "2021", "2022", "2023"],
+        "acyr_code": ["2020", "2021", "2022", "2023", "2024"],
         "ref_acyr_code": ["2017"],  # +1 display shift renders this as 2018-19
         "param_name": "acyr_code",
         "db_section": "dwhdb",
