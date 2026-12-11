@@ -21,7 +21,8 @@ TABLEAU_RETRY_MESSAGE = (
     "Tableau Cloud, where this dashboard's data is stored, is having a "
     "temporary problem and didn't send the data. This is a Tableau Cloud "
     "service issue, not an error in the dashboard. "
-    "Please click **Query** again (or reload the page)."
+    "Please try again: click **Query** (or the button you just used) "
+    "again, or reload the page."
 )
 
 

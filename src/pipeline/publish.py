@@ -1,5 +1,6 @@
 """Publish Hyper files to Tableau Cloud and download them back."""
 
+import logging
 import tempfile
 import time
 import zipfile
@@ -15,6 +16,7 @@ from tableauserverclient.server.endpoint.exceptions import ServerResponseError
 # seconds later, so it is worth retrying. Every other error code (bad token,
 # missing data source) fails at once.
 TRANSIENT_DOWNLOAD_CODE = "400037"
+_log = logging.getLogger(__name__)
 _DOWNLOAD_ATTEMPTS = 3
 _RETRY_DELAYS = (2, 4)  # seconds before the 2nd and 3rd attempts
 
@@ -31,8 +33,17 @@ def _download_with_retry(server, ds_id: str, filepath: str,
         try:
             return server.datasources.download(ds_id, filepath=filepath)
         except ServerResponseError as exc:
-            if not is_transient_download_error(exc) or attempt == _DOWNLOAD_ATTEMPTS - 1:
+            if not is_transient_download_error(exc):
                 raise
+            if attempt == _DOWNLOAD_ATTEMPTS - 1:
+                # Logged so a lasting Tableau outage shows in the app logs;
+                # the user sees only the short retry message.
+                _log.error("Tableau download of %s failed %d times with %s; giving up",
+                           ds_id, _DOWNLOAD_ATTEMPTS, TRANSIENT_DOWNLOAD_CODE)
+                raise
+            _log.warning("Tableau download of %s failed with %s (attempt %d of %d); "
+                         "retrying in %ss", ds_id, TRANSIENT_DOWNLOAD_CODE,
+                         attempt + 1, _DOWNLOAD_ATTEMPTS, _RETRY_DELAYS[attempt])
             sleep(_RETRY_DELAYS[attempt])
     raise AssertionError("unreachable")  # the loop always returns or raises
 
