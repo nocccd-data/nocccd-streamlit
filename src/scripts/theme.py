@@ -138,6 +138,19 @@ html[data-app-scheme="light"] [data-testid="stSidebar"] [data-testid="stMultiSel
 [data-testid="stSelectboxVirtualDropdown"] [role="option"][data-focused] [data-item-hl] {
     background-color: light-dark(rgba(166,166,166,0.15), rgba(158,158,158,0.15)) !important;
 }
+
+/* Multiselect dropdown list (portaled too): a sidebar year filter's list
+   kept the sidebar's white text, so a removed year (and "No results")
+   was white on the white list. The listbox-wide rule covers "No results",
+   which sits outside any option. */
+[data-testid="stMultiSelectDropdown"] [role="listbox"],
+[data-testid="stMultiSelectDropdown"] [role="listbox"] *,
+[data-testid="stMultiSelectDropdown"] [role="option"] {
+    color: light-dark(#000000, #FFFFFF) !important;
+}
+[data-testid="stMultiSelectDropdown"] [role="option"][data-focused] [data-item-hl] {
+    background-color: light-dark(rgba(166,166,166,0.15), rgba(158,158,158,0.15)) !important;
+}
 /* Separator after "Home" in project dropdown (applied via JS) */
 .project-dropdown-sep {
     border-bottom: 1px solid light-dark(#444444, #AAAAAA) !important;
