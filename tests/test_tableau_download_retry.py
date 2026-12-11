@@ -74,6 +74,7 @@ def test_render_shows_message_on_transient_tableau_error(monkeypatch):
     data_provider.render_with_tableau_fallback(render)
     assert len(shown) == 1
     assert "click **Query** again" in shown[0]
+    assert "Tableau Cloud service issue" in shown[0]
 
 
 @pytest.mark.parametrize("exc", [_err("401002"), ValueError("bad filter column")])

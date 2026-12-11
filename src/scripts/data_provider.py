@@ -18,7 +18,9 @@ import pandas as pd
 import streamlit as st
 
 TABLEAU_RETRY_MESSAGE = (
-    "Tableau Cloud didn't send the data this time. "
+    "Tableau Cloud, where this dashboard's data is stored, is having a "
+    "temporary problem and didn't send the data. This is a Tableau Cloud "
+    "service issue, not an error in the dashboard. "
     "Please click **Query** again (or reload the page)."
 )
 
