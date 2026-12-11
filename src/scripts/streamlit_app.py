@@ -8,6 +8,7 @@ from tabs import TABS
 from tabs.home import render as home_render
 from theme import apply_theme
 from auth import is_admin_tab, render_admin_gate, render_admin_hub
+from src.scripts.data_provider import render_with_tableau_fallback
 
 st.set_page_config(
     page_title="NOCCCD Data Hub",
@@ -68,7 +69,7 @@ if admin_mode:
         # Render the specific admin tab
         for label, render_fn in admin_tabs:
             if label == admin_selected:
-                render_fn()
+                render_with_tableau_fallback(render_fn)
                 break
     else:
         # Show admin hub with cards
@@ -78,5 +79,5 @@ elif selected == "Home":
 else:
     for label, render_fn in public_tabs:
         if label == selected:
-            render_fn()
+            render_with_tableau_fallback(render_fn)
             break

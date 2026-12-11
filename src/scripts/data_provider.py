@@ -10,11 +10,34 @@ never queries Oracle directly.
 """
 
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import cast
 
 import pandas as pd
 import streamlit as st
+
+TABLEAU_RETRY_MESSAGE = (
+    "Tableau Cloud didn't send the data this time. "
+    "Please click **Query** again (or reload the page)."
+)
+
+
+def render_with_tableau_fallback(render_fn: Callable[[], object]) -> None:
+    """Run a tab's render function; show a short message, not a traceback,
+    when Tableau Cloud's transient download error survives the retries.
+
+    Only that one error is caught. Anything else (a bad token, a missing
+    column) still raises, so real bugs keep their traceback.
+    """
+    from src.pipeline.publish import is_transient_download_error
+
+    try:
+        render_fn()
+    except Exception as exc:
+        if not is_transient_download_error(exc):
+            raise
+        st.warning(TABLEAU_RETRY_MESSAGE)
 
 
 def _download_and_read(
