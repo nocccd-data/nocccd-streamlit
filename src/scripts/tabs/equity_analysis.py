@@ -141,7 +141,13 @@ below the suppression threshold.
             try:
                 excel_bytes = _build_bytes()
             except Exception as exc:  # noqa: BLE001
-                st.error(f"Equity export failed: {exc}")
+                from src.pipeline.publish import is_transient_download_error
+                from src.scripts.data_provider import TABLEAU_RETRY_MESSAGE
+
+                if is_transient_download_error(exc):
+                    st.warning(TABLEAU_RETRY_MESSAGE)
+                else:
+                    st.error(f"Equity export failed: {exc}")
                 return
 
         from datetime import date

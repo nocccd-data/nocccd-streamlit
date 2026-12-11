@@ -15,7 +15,9 @@ from matplotlib.ticker import FuncFormatter
 from matplotlib.transforms import Bbox
 
 from src.pipeline.config import DATASETS
+from src.pipeline.publish import is_transient_download_error
 from src.scripts.data_provider import (
+    TABLEAU_RETRY_MESSAGE,
     fetch_kpi_persistence,
     fetch_kpi_persistence_noce,
     fetch_term_calendar,
@@ -216,6 +218,10 @@ def _load_noce_extract(
     try:
         df = fetch_kpi_persistence_noce(terms)
     except Exception as exc:  # noqa: BLE001 - surfaced to the user verbatim
+        if is_transient_download_error(exc):
+            # The extract exists; only Tableau's download failed. Re-running
+            # the pipeline would not help, so don't tell the user to.
+            return None, TABLEAU_RETRY_MESSAGE
         return None, f"{type(exc).__name__}: {exc}. Run {run}."
     if df.empty:
         return None, f"The extract has no rows for the selected terms. Run {run}."
@@ -430,6 +436,8 @@ def _load_term_calendar() -> tuple[pd.DataFrame | None, str | None]:
     try:
         return fetch_term_calendar(), None
     except Exception as exc:  # noqa: BLE001 - surfaced to the user verbatim
+        if is_transient_download_error(exc):
+            return None, TABLEAU_RETRY_MESSAGE
         return None, f"{type(exc).__name__}: {exc}"
 
 
@@ -1747,13 +1755,18 @@ def render():
         # are not: a fit through possibly-partial cohorts is the defect the
         # completed-only rule exists to prevent, so they are suppressed rather
         # than silently reverting while the methodology text claims otherwise.
+        next_step = (
+            calendar_error
+            if calendar_error == TABLEAU_RETRY_MESSAGE
+            else "Run `python -m src.pipeline.run term_calendar` "
+            f"if this persists. ({calendar_error})"
+        )
         st.warning(
             "Could not load the term calendar, so no point can be checked for "
             "whether its follow-up term has ended. The rates below are still "
             "correct, but **projections are unavailable** — a forecast fitted "
             "through a cohort that may be incomplete would read as a decline "
-            "that is not real. Run `python -m src.pipeline.run term_calendar` "
-            f"if this persists. ({calendar_error})"
+            f"that is not real. {next_step}"
         )
     else:
         # Provisional points, named per campus — the two tracks end on

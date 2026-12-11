@@ -1,10 +1,51 @@
 """Publish Hyper files to Tableau Cloud and download them back."""
 
+import logging
 import tempfile
+import time
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 import tableauserverclient as TSC
+from tableauserverclient.server.endpoint.exceptions import ServerResponseError
+
+# Tableau Cloud's "Internal Error" on a data source download
+# (``400037: Bad Request ... LogicException``). On 2026-12-10 it hit about
+# half of all downloads at random, and the same data source downloaded fine
+# seconds later, so it is worth retrying. Every other error code (bad token,
+# missing data source) fails at once.
+TRANSIENT_DOWNLOAD_CODE = "400037"
+_log = logging.getLogger(__name__)
+_DOWNLOAD_ATTEMPTS = 3
+_RETRY_DELAYS = (2, 4)  # seconds before the 2nd and 3rd attempts
+
+
+def is_transient_download_error(exc: BaseException) -> bool:
+    """True for the Tableau download error that a retry can fix."""
+    return isinstance(exc, ServerResponseError) and exc.code == TRANSIENT_DOWNLOAD_CODE
+
+
+def _download_with_retry(server, ds_id: str, filepath: str,
+                         sleep: Callable[[float], object] = time.sleep) -> str:
+    """Download a data source, retrying Tableau's transient Internal Error."""
+    for attempt in range(_DOWNLOAD_ATTEMPTS):
+        try:
+            return server.datasources.download(ds_id, filepath=filepath)
+        except ServerResponseError as exc:
+            if not is_transient_download_error(exc):
+                raise
+            if attempt == _DOWNLOAD_ATTEMPTS - 1:
+                # Logged so a lasting Tableau outage shows in the app logs;
+                # the user sees only the short retry message.
+                _log.error("Tableau download of %s failed %d times with %s; giving up",
+                           ds_id, _DOWNLOAD_ATTEMPTS, TRANSIENT_DOWNLOAD_CODE)
+                raise
+            _log.warning("Tableau download of %s failed with %s (attempt %d of %d); "
+                         "retrying in %ss", ds_id, TRANSIENT_DOWNLOAD_CODE,
+                         attempt + 1, _DOWNLOAD_ATTEMPTS, _RETRY_DELAYS[attempt])
+            sleep(_RETRY_DELAYS[attempt])
+    raise AssertionError("unreachable")  # the loop always returns or raises
 
 
 def _sign_in(server_url: str, site_name: str, pat_name: str, pat_value: str) -> tuple:
@@ -56,7 +97,7 @@ def download_hyper(name: str, dest_dir: Path, server_url: str, site_name: str,
 
         # Download returns a .tdsx file (ZIP containing .hyper)
         with tempfile.TemporaryDirectory() as tmp:
-            tdsx_path = server.datasources.download(ds_item.id, filepath=tmp)
+            tdsx_path = _download_with_retry(server, ds_item.id, tmp)
             tdsx_path = Path(tdsx_path)
 
             dest_dir.mkdir(parents=True, exist_ok=True)

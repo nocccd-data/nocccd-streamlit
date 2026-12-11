@@ -71,14 +71,17 @@ def render():
         def _st_progress(current, total, name):
             progress_bar.progress(current / total, text=f"{mode} {current}/{total} — {name}")
 
-        results = run_campaign(
-            selected,
-            email_config,
-            dry_run=dry_run,
-            progress_callback=_st_progress,
-        )
-
-        progress_bar.empty()
+        try:
+            results = run_campaign(
+                selected,
+                email_config,
+                dry_run=dry_run,
+                progress_callback=_st_progress,
+            )
+        finally:
+            # Cleared even when a Tableau download fails, so the bar does
+            # not sit at "Sending emails... 0%" beside the error.
+            progress_bar.empty()
         st.session_state["ma_results"] = results
         st.session_state["ma_dry_run"] = dry_run
 
