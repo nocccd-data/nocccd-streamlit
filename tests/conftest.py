@@ -19,3 +19,11 @@ def window_2028(monkeypatch):
     cfg["acyr_code"] = ["2023", "2024", "2025", "2026", "2027"]
     monkeypatch.setitem(DATASETS, "bot_goal2_assoc", cfg)
     return cfg
+
+
+@pytest.fixture(autouse=True)
+def _no_tableau_token_in_environment(monkeypatch):
+    """No test sees a Tableau token from the machine's own environment: a scheduler that gives
+    one would otherwise change which credentials a test reads."""
+    monkeypatch.delenv("TABLEAU_PAT_VALUE", raising=False)
+    monkeypatch.delenv("TABLEAU_PAT_NAME", raising=False)

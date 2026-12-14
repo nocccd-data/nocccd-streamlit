@@ -73,6 +73,10 @@ exist and are structurally valid, but never print their values.
 
 3. **`.streamlit\secrets.toml`** — Tableau Cloud credentials (gitignored). `run.py`
    reads `SERVER`, `SITE_NAME`, `PAT_NAME`, `PAT_VALUE` at startup for the publish step.
+   A token given in the environment comes first: when `TABLEAU_PAT_VALUE` is set (cats-eye
+   gives it from its stored secret), the run uses it with the name in `TABLEAU_PAT_NAME`; a
+   value without its name stops the run before any dataset (exit 2). The account's own
+   `PAT_VALUE` is never read. `SERVER` and `SITE_NAME` always come from this file.
    Copy it over from the Mac, same as `config.ini` — it is the *second* hand-copied
    credentials file, and the easy one to forget. **Trap:** it is only read on a real
    publish, so a `--extract-only` sanity check passes even when this file is missing —

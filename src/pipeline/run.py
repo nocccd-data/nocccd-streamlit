@@ -21,6 +21,7 @@ from .config import DATASETS
 from .extract import extract_dataset
 from .libs.sql import get_engine
 from .publish import publish_hyper
+from .tableau_token import MissingTokenName, with_environment_token
 
 EXIT_OK = 0
 EXIT_INCOMPLETE = 1
@@ -98,10 +99,15 @@ def _preflight(sections: set[str]) -> set[str]:
     return reachable
 
 
-def _load_secrets() -> dict:
+def _read_secrets_file() -> dict:
     secrets_path = Path(__file__).resolve().parents[2] / ".streamlit" / "secrets.toml"
     with open(secrets_path, "rb") as f:
         return tomllib.load(f)
+
+
+def _load_secrets() -> dict:
+    """secrets.toml, with a Tableau token given in the environment in place of its own."""
+    return with_environment_token(_read_secrets_file())
 
 
 def _section_of(name: str) -> str:
@@ -133,7 +139,11 @@ def main() -> int:
     if args.timeout > 0:
         _start_watchdog(args.timeout)
 
-    secrets = None if args.extract_only else _load_secrets()
+    try:
+        secrets = None if args.extract_only else _load_secrets()
+    except MissingTokenName as exc:
+        print(f"Error: {exc}", file=sys.stderr, flush=True)
+        return EXIT_BAD_ARGS
 
     sections = {_section_of(n) for n in names}
     if args.no_preflight:
