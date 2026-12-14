@@ -33,8 +33,11 @@ with edw_prod joins (2026-12-08: 07:00:01–08:08:51), well under `run.py`'s 5 h
   swap time moves from day to day: `dim_student` finished at 07:31 on 2026-12-07 and at
   07:44 on 2026-12-08.
 - **The Tableau token.** nocccd-tableau's personnel refresh signs in with the same Personal
-  Access Token at 07:00 and is done in a few minutes. A second sign-in kills the first, so
-  the two must not overlap. nocccd-tableau keeps its own sign-ins out of 08:00–13:00 PT.
+  Access Token (`cats-eye`) at 07:00 and is done in a few minutes. A second sign-in kills the
+  first, so the two must not overlap; cats-eye, which runs both jobs, never runs them
+  together. Since 2026-12-10 every other Tableau user (the live app, local testing, the AI
+  tools) has its own token, so nothing else can end the pipeline's session, and
+  nocccd-tableau no longer keeps out of 08:00–13:00 PT.
 
 Earlier times: 12:00 at the cutover in August 2026, then 08:00 from September, when REPT
 slowed after ~10:00. From 2026-11-01 to 2026-12-08 it really ran at 07:00, while Task
