@@ -17,17 +17,25 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.pipeline.tableau_token import with_environment_token
 
-def _load_tableau_secrets() -> dict:
-    """Load Tableau Cloud credentials from secrets.toml (CLI-safe, no st.secrets)."""
+
+def _read_secrets_file() -> dict:
     secrets_path = Path(__file__).resolve().parents[3] / ".streamlit" / "secrets.toml"
     with open(secrets_path, "rb") as f:
         return tomllib.load(f)
 
 
+def _load_tableau_secrets() -> dict:
+    """Load Tableau Cloud credentials from secrets.toml (CLI-safe, no st.secrets), with a
+    token given in the environment in place of its own."""
+    return with_environment_token(_read_secrets_file())
+
+
 def _fetch_from_hyper(dataset_name: str, filter_col: str, filter_values: tuple[str, ...]) -> pd.DataFrame:
     """Download a Hyper file from Tableau Cloud and return a filtered DataFrame."""
     import pantab
+
     from src.pipeline.publish import download_hyper
 
     secrets = _load_tableau_secrets()

@@ -12,6 +12,7 @@ import sys
 import tomllib
 from pathlib import Path
 
+from ..tableau_token import MissingTokenName, with_environment_token
 from .mail_config import CAMPAIGNS
 from .report_generator import run_campaign
 
@@ -41,7 +42,11 @@ def main() -> int:
         print(f"Available: {', '.join(CAMPAIGNS)}")
         return 2
 
-    secrets = _load_secrets()
+    try:
+        secrets = with_environment_token(_load_secrets())
+    except MissingTokenName as exc:  # checked here, before any report is fetched
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     email_config = secrets.get("email", {})
 
     if not args.dry_run and not email_config.get("smtp_password"):
