@@ -74,9 +74,11 @@ exist and are structurally valid, but never print their values.
 3. **`.streamlit\secrets.toml`** — Tableau Cloud credentials (gitignored). `run.py`
    reads `SERVER`, `SITE_NAME`, `PAT_NAME`, `PAT_VALUE` at startup for the publish step.
    A token given in the environment comes first: when `TABLEAU_PAT_VALUE` is set (cats-eye
-   gives it from its stored secret), the run uses it with the name in `TABLEAU_PAT_NAME`; a
-   value without its name stops the run before any dataset (exit 2). The account's own
-   `PAT_VALUE` is never read. `SERVER` and `SITE_NAME` always come from this file.
+   gives it from its stored secret), the run uses it with the name in `TABLEAU_PAT_NAME`. When
+   the value given is this file's own `PAT_VALUE` (a fallback to this file), the file's own
+   `PAT_NAME` goes with it. Any other value without its name stops the run before any dataset
+   (exit 2). The account's own `PAT_VALUE` is never read. `SERVER` and `SITE_NAME` always
+   come from this file.
    Copy it over from the Mac, same as `config.ini` — it is the *second* hand-copied
    credentials file, and the easy one to forget. **Trap:** it is only read on a real
    publish, so a `--extract-only` sanity check passes even when this file is missing —
@@ -157,7 +159,7 @@ Expect `Done. 24 succeeded, 0 failed, 0 skipped of 24.` and exit `0` (24 as of 2
 |------|---------|
 | 0 | all datasets succeeded |
 | 1 | some datasets failed or were skipped (run still completed) |
-| 2 | unknown dataset name on the command line |
+| 2 | unknown dataset name on the command line, or `TABLEAU_PAT_VALUE` given without `TABLEAU_PAT_NAME` |
 | 3 | no database section was reachable (e.g. network down) — nothing ran |
 | 75 | watchdog abort: the run exceeded its `--timeout` and was force-killed |
 

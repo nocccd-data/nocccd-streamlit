@@ -81,3 +81,37 @@ def test_the_mail_tool_reads_the_environment_first(monkeypatch):
     monkeypatch.setenv("TABLEAU_PAT_NAME", "env-name")
     got = mail_config._load_tableau_secrets()
     assert (got["PAT_NAME"], got["PAT_VALUE"]) == ("env-name", "env-value")
+
+
+def test_the_files_own_token_given_back_keeps_the_files_own_name():
+    """A scheduler that fell back to secrets.toml gives its PAT_VALUE: the name meant for
+    another token must not be paired with it."""
+    got = with_environment_token(
+        FILE,
+        {"TABLEAU_PAT_VALUE": "file-value", "TABLEAU_PAT_NAME": "cats-eye-token-name"},
+    )
+    assert (got["PAT_NAME"], got["PAT_VALUE"]) == ("file-name", "file-value")
+
+
+def test_the_files_own_token_given_back_needs_no_name():
+    got = with_environment_token(FILE, {"TABLEAU_PAT_VALUE": "file-value"})
+    assert (got["PAT_NAME"], got["PAT_VALUE"]) == ("file-name", "file-value")
+
+
+def test_the_mail_tool_stops_before_any_report_when_the_name_is_missing(
+    monkeypatch, capsys
+):
+    from src.pipeline.mail import run as mail_run
+
+    campaign = next(iter(mail_run.CAMPAIGNS))
+    monkeypatch.setattr(mail_run, "_load_secrets", lambda: dict(FILE))
+    monkeypatch.setattr(
+        mail_run,
+        "run_campaign",
+        lambda *a, **k: pytest.fail("no report may be fetched"),
+    )
+    monkeypatch.setenv("TABLEAU_PAT_VALUE", "env-value")
+    monkeypatch.setattr("sys.argv", ["mail", campaign, "--dry-run"])
+    assert mail_run.main() == 2
+    err = capsys.readouterr().err
+    assert "TABLEAU_PAT_NAME" in err and "env-value" not in err

@@ -41,7 +41,8 @@ Same four runtime dependencies as Windows; none are in the git clone.
    aliases resolved from `tnsnames.ora`).
 
 3. **`.streamlit/secrets.toml`** — Tableau Cloud credentials (gitignored): `SERVER`,
-   `SITE_NAME`, `PAT_NAME`, `PAT_VALUE`. Needed only for the publish step.
+   `SITE_NAME`, `PAT_NAME`, `PAT_VALUE`. Needed only for the publish step. A token given in
+   the environment (`TABLEAU_PAT_VALUE` with `TABLEAU_PAT_NAME`) comes before the file's.
 
 4. **Oracle Instant Client** (thick mode), at `/Users/hoonywise/Oracle/instantclient`:
    - **SIP symlink workaround** — macOS System Integrity Protection strips `DYLD_*`
@@ -89,7 +90,7 @@ Common failures:
 |------|---------|
 | 0 | all datasets succeeded |
 | 1 | some datasets failed or were skipped (run still completed) |
-| 2 | unknown dataset name on the command line |
+| 2 | unknown dataset name on the command line, or `TABLEAU_PAT_VALUE` given without `TABLEAU_PAT_NAME` |
 | 3 | no database section was reachable (e.g. VPN down) — nothing ran |
 | 75 | watchdog abort: the run exceeded its `--timeout` and was force-killed |
 
