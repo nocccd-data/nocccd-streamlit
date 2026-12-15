@@ -1,10 +1,10 @@
 -- BOT Goal 4 -- Transfer Ready, rebuilt on dim models only (no Banner tables).
 --
 -- Replaces bot_goal4_xfer_ready.sql. Two CTEs from the original disappear
--- entirely: cte_first_gen is already dim_student_term.first_gen_flag (same GEDL
--- logic, same effective-term windowing) and cte_scrsbgi is already
--- dim_course.csu_uc_transferable_flag (SCRSBGI effective-term windows resolved
--- upstream in int_course).
+-- entirely: cte_first_gen is already dim_student_term_college.first_gen_flag
+-- (same GEDL logic, same effective-term windowing, one value per college) and
+-- cte_scrsbgi is already dim_course.csu_uc_transferable_flag (SCRSBGI
+-- effective-term windows resolved upstream in int_course).
 --
 -- ============================================================================
 -- Points at the edw_prod schema (was the jahn dev schema during validation).
@@ -36,15 +36,18 @@ WITH
     ),
 
     enrolled AS (
-        -- Exactly one row per student. dim_student_term is student-TERM grain,
-        -- so without the DISTINCT a student enrolled in three terms would
-        -- triple every transcript row joined below and inflate units_earn.
+        -- Exactly one row per student. dim_student_term_college is
+        -- student-TERM-COLLEGE grain, so without the DISTINCT a student
+        -- enrolled in three terms (or at both colleges) would multiply every
+        -- transcript row joined below and inflate units_earn.
         SELECT DISTINCT
             a.student_key,
             a.student_id AS pidm,
-            -- first_gen_flag varies by term (a student can be Y in one term and
-            -- NULL in another). Collapse to one value per student on a
-            -- Y > N > unknown priority, matching the original.
+            -- first_gen_flag varies by term and by college (a student can be Y
+            -- in one and NULL in another). Collapse to one value per student
+            -- on a Y > N > unknown priority, matching the original. Only the
+            -- colleges the student is enrolled at count (WHERE below), so
+            -- there is no fallback to the other college's answer.
             CASE
                 MIN(CASE a.first_gen_flag WHEN 'Y' THEN 1 WHEN 'N' THEN 2 ELSE 3 END)
                     OVER (PARTITION BY a.student_id)
@@ -59,16 +62,16 @@ WITH
             -- ('Black or African American', 'Multiethnicity', 'Unreported', ...),
             -- so the warehouse column can be used directly.
             b.ipeds_ethnicity_description AS race_description
-        FROM edw_prod.dim_student_term a
+        FROM edw_prod.dim_student_term_college a
             JOIN edw_prod.dim_student b
                 ON (a.student_key = b.student_key)
             JOIN edw_prod.dim_term c
                 ON (a.term_key = c.term_key)
         WHERE c.academic_year_code = :acyr_code
-          -- Census enrollment at a credit college, i.e. the original's
+          -- Enrolled at a credit college, i.e. the original's
           -- stvrsts_voice_type IN ('R','W') plus campus 1/2 filter.
-          AND (a.cypress_rw_flag = 'Y'
-            OR a.fullerton_rw_flag = 'Y')
+          AND a.college IN ('1', '2')
+          AND a.enroll_flag = 'Y'
     ),
 
     latest_attempt AS (
