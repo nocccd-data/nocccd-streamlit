@@ -123,6 +123,13 @@ WITH
             c.shrtckg_grde_code_final,
             d.shrgrde_gpa_ind,
             d.shrgrde_quality_points,
+            -- One row per course per term: the latest transcript record, then
+            -- its latest grade change (the same pick as EDW dim_academic_history
+            -- and bot_goal4_xfer_ready_edw.sql). A student who withdrew from one
+            -- section (W) and took the same course in another CRN that term has
+            -- two records, each with grade seq 1; ordered by shrtckg_seq_no
+            -- alone, Oracle kept either one, and keeping the W cost 3-5
+            -- students a year.
             ROW_NUMBER() OVER (
                 PARTITION BY
                     a.shrtckn_pidm,
@@ -131,6 +138,7 @@ WITH
                     a.shrtckn_crse_numb,
                     a.shrtckn_term_code
                 ORDER BY
+                    a.shrtckn_seq_no DESC,
                     c.shrtckg_seq_no DESC
                 ) AS rn
         FROM cte_sfrstcr s
