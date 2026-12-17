@@ -22,7 +22,7 @@
 -- closed terms never change, so ~3.4M of the 3.77M rows are static).
 --
 -- The ad-hoc twin of this query, nocccd-sql/district/queries/
--- enrollment_dashboard.sql, carries the same FROM clause and the same note.
+-- schedule/enrollment_dashboard.sql, carries the same FROM clause and the same note.
 -- ============================================================================
 
 WITH

@@ -12,7 +12,7 @@
 --       dual enrollment (district/views/mv_dual_enrollment.sql): svbccap_ccap_ind = 'Y',
 --         or an SG07 Middle/Early College record svbmchs_mchs_code IN ('1','4'), each
 --         matched on pidm + term + college (SUBSTR(dicd_code, 3, 1) = camp digit);
---       special admit (district/queries/special_admit.sql): on the effective SGBSTDN
+--       special admit (district/queries/students/special_admit.sql): on the effective SGBSTDN
 --         record, styp 'Y' OR edlv '100' OR program_1 IN ('1SPADMIT','2SPADMIT') OR
 --         majr_code_1 IN ('1111','2222') OR rate_code 'HS'.
 --     Tested FIRST: these students often carry a real styp ('1', '5', ...) that would
