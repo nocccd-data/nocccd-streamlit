@@ -1,9 +1,10 @@
 WITH
     -- First-gen per college, as EDW does (int_student_survey / dim_student_term_college):
     -- svbsgpd keeps one record per student, effective term AND college (dicd 861 Cypress,
-    -- 862 Fullerton, 863 NOCE), so the window is built per college, and each transfer row
-    -- uses the first-gen of its own college (levl_code). Partitioned by student alone, two
-    -- colleges' records filed for the same term tied and Oracle kept either.
+    -- 862 Fullerton, 863 NOCE), so the window is built per college, and each college's answer
+    -- is matched to the student's transfer row for that college (levl_code), then combined
+    -- Y > N > unknown across those colleges (EDW's downstream rule). Partitioned by student
+    -- alone, two colleges' records filed for the same term tied and Oracle kept either.
     first_gen AS (
         SELECT
             svbsgpd_pidm,
@@ -39,9 +40,12 @@ WITH
             JOIN saturn.stvterm b
                 ON (b.stvterm_code >= a.from_term
                 AND b.stvterm_code < a.to_term)
-        -- Credit colleges only, and only their credit-track records (as EDW).
+        -- Credit colleges only, their credit-track records, and credit terms only (as EDW):
+        -- a noncredit term would fold a credit record into the wrong year (202335, NOCE
+        -- spring of acyr 2023, falls inside a record effective 202330, credit acyr 2024).
         WHERE a.svbsgpd_dicd_code IN ('861', '862')
           AND a.from_term LIKE '%0'
+          AND b.stvterm_code LIKE '%0'
         GROUP BY
             b.stvterm_acyr_code,
             a.svbsgpd_pidm,
@@ -123,7 +127,8 @@ SELECT
     a.pidm,
     a.gender,
     a.race_description,
-    -- Y > N > unknown across the student's colleges, so each student has one value.
+    -- Y > N > unknown across the colleges where the student has transfer units, so each
+    -- student has one value (EDW's downstream rule: combine the colleges they attended).
     CASE MIN(CASE c.first_gen_ind WHEN 'Y' THEN 1 WHEN 'N' THEN 2 ELSE 3 END)
              OVER (PARTITION BY a.acyr_code, a.pidm)
         WHEN 1 THEN 'Y'
