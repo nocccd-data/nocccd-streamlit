@@ -1,12 +1,19 @@
 WITH
 
+    -- First-gen per college, as EDW does (int_student_survey / dim_student_term_college):
+    -- svbsgpd keeps one record per student, effective term AND college (dicd 861 Cypress,
+    -- 862 Fullerton, 863 NOCE), so the window is built per college and each row uses its
+    -- own college's record. Partitioned by student alone, two colleges' records filed for
+    -- the same term tied and Oracle kept either. Credit records count only on the credit
+    -- track (EDW drops the few stamped with a noncredit term); 860 is a legacy code.
     first_gen AS (
         SELECT
             svbsgpd_pidm,
+            svbsgpd_dicd_code,
             svbsgpd_eff_term AS from_term,
             LEAD(svbsgpd_eff_term, 1, '999999')
                  OVER (
-                     PARTITION BY svbsgpd_pidm
+                     PARTITION BY svbsgpd_pidm, svbsgpd_dicd_code
                      ORDER BY svbsgpd_eff_term NULLS LAST
                      ) AS to_term,
             CASE
@@ -72,6 +79,8 @@ WITH
                 r.sfrstcr_pidm = f.svbsgpd_pidm
                     AND r.sfrstcr_term_code >= f.from_term
                     AND r.sfrstcr_term_code < f.to_term
+                    AND SUBSTR(f.svbsgpd_dicd_code, 3, 1) = SUBSTR(r.sfrstcr_camp_code, 1, 1)
+                    AND (f.svbsgpd_dicd_code = '863' OR f.from_term LIKE '%0')
                 )
             INNER JOIN stvterm t
                 ON (r.sfrstcr_term_code = t.stvterm_code)
@@ -99,7 +108,7 @@ SELECT
     a.pidm,
     a.crn,
     CASE MIN(CASE a.first_gen_ind WHEN 'Y' THEN 1 WHEN 'N' THEN 2 ELSE 3 END)
-             OVER (PARTITION BY a.acyr_code, a.pidm)
+             OVER (PARTITION BY a.acyr_code, a.pidm, a.site)
         WHEN 1 THEN 'Y'
         WHEN 2 THEN 'N'
         ELSE 'NULL'

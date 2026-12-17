@@ -5,22 +5,32 @@ WITH
             :acyr_code || '20' AS cutoff_term
         FROM dual
     ),
+    -- First-gen per college, as EDW does (int_student_survey / dim_student_term_college):
+    -- svbsgpd keeps one record per student, effective term AND college (dicd 861 Cypress,
+    -- 862 Fullerton, 863 NOCE), so the window is built per college and each row uses its
+    -- own college's record. Partitioned by student alone, two colleges' records filed for
+    -- the same term tied and Oracle kept either. Credit records count only on the credit
+    -- track (EDW drops the few stamped with a noncredit term); 860 is a legacy code.
     cte_first_gen AS (
         SELECT
             svbsgpd_pidm AS pidm,
+            svbsgpd_dicd_code,
             svbsgpd_eff_term AS from_term,
             LEAD(svbsgpd_eff_term, 1, '999999') OVER (
                 PARTITION BY
-                    svbsgpd_pidm
+                    svbsgpd_pidm,
+                    svbsgpd_dicd_code
                 ORDER BY
                     svbsgpd_eff_term ASC NULLS LAST
                 ) AS to_term,
             CASE
                 WHEN svbsgpd_guard_1_gedl_code IN ('4', '5', '6', '7') THEN 'N'
                 WHEN svbsgpd_guard_2_gedl_code IN ('4', '5', '6', '7') THEN 'N'
+                -- A blank guardian code is unknown, as in EDW. IN ('X', 'Y', NULL) never
+                -- matched a blank, so blank/blank fell through to 'Y'.
                 WHEN (
-                    svbsgpd_guard_1_gedl_code IN ('X', 'Y', NULL)
-                        AND svbsgpd_guard_2_gedl_code IN ('X', 'Y', NULL)
+                    (svbsgpd_guard_1_gedl_code IN ('X', 'Y') OR svbsgpd_guard_1_gedl_code IS NULL)
+                        AND (svbsgpd_guard_2_gedl_code IN ('X', 'Y') OR svbsgpd_guard_2_gedl_code IS NULL)
                     ) THEN 'NULL'
                 ELSE 'Y'
             END AS first_gen_ind
@@ -83,6 +93,8 @@ WITH
                     r.sfrstcr_pidm = y.pidm
                         AND r.sfrstcr_term_code >= y.from_term
                         AND r.sfrstcr_term_code < y.to_term
+                        AND SUBSTR(y.svbsgpd_dicd_code, 3, 1) = SUBSTR(r.sfrstcr_camp_code, 1, 1)
+                        AND (y.svbsgpd_dicd_code = '863' OR y.from_term LIKE '%0')
                     )
                 INNER JOIN spbpers d
                     ON (r.sfrstcr_pidm = d.spbpers_pidm)
