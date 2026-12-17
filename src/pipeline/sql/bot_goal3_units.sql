@@ -1,11 +1,19 @@
 WITH
+    -- First-gen per college, as EDW does (int_student_survey / dim_student_term_college):
+    -- svbsgpd keeps one record per student, effective term AND college (dicd 861 Cypress,
+    -- 862 Fullerton, 863 NOCE), so the window is built per college and each row takes its
+    -- own college's answer. Partitioned by student alone, two colleges' records filed for
+    -- the same term tied and Oracle kept either. As in EDW, credit records count only on
+    -- the credit track (one stamped with a noncredit term still ends the previous record's
+    -- window, leaving a gap), and the legacy district code 860 is not used.
     first_gen AS (
         SELECT
             svbsgpd_pidm,
+            svbsgpd_dicd_code,
             svbsgpd_eff_term AS from_term,
             LEAD(svbsgpd_eff_term, 1, '999999')
                  OVER (
-                     PARTITION BY svbsgpd_pidm
+                     PARTITION BY svbsgpd_pidm, svbsgpd_dicd_code
                      ORDER BY svbsgpd_eff_term NULLS LAST
                      ) AS to_term,
             CASE
@@ -48,6 +56,8 @@ WITH
                     shrdgmr.shrdgmr_pidm = f.svbsgpd_pidm
                         AND shrdgmr.shrdgmr_term_code_completed >= f.from_term
                         AND shrdgmr.shrdgmr_term_code_completed < f.to_term
+                        AND SUBSTR(f.svbsgpd_dicd_code, 3, 1) = SUBSTR(shrdgmr.shrdgmr_coll_code_1, 1, 1)
+                        AND (f.svbsgpd_dicd_code = '863' OR f.from_term LIKE '%0')
                     )
             WHERE shrdgmr.shrdgmr_degc_code IN ('AA-T', 'AS-T', 'AT')
         )

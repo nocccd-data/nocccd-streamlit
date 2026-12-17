@@ -1,12 +1,20 @@
 WITH
 
+    -- First-gen per college, as EDW does (int_student_survey / dim_student_term_college):
+    -- svbsgpd keeps one record per student, effective term AND college (dicd 861 Cypress,
+    -- 862 Fullerton, 863 NOCE), so the window is built per college and each row takes its
+    -- own college's answer. Partitioned by student alone, two colleges' records filed for
+    -- the same term tied and Oracle kept either. As in EDW, credit records count only on
+    -- the credit track (one stamped with a noncredit term still ends the previous record's
+    -- window, leaving a gap), and the legacy district code 860 is not used.
     first_gen AS (
         SELECT
             svbsgpd_pidm,
+            svbsgpd_dicd_code,
             svbsgpd_eff_term AS from_term,
             LEAD(svbsgpd_eff_term, 1, '999999')
                  OVER (
-                     PARTITION BY svbsgpd_pidm
+                     PARTITION BY svbsgpd_pidm, svbsgpd_dicd_code
                      ORDER BY svbsgpd_eff_term NULLS LAST
                      ) AS to_term,
             CASE
@@ -61,7 +69,17 @@ WITH
             r.sfrstcr_term_code AS term_code,
             r.sfrstcr_pidm AS pidm,
             r.sfrstcr_crn AS crn,
-            COALESCE(f.first_gen_ind, 'NULL') AS first_gen_ind,
+            -- The year's answer: Y > N > unknown over the student's rows at this site (credit,
+            -- or NOCE), so it combines the colleges they enrolled at, EDW's downstream rule.
+            -- Computed here, before any join narrows the rows to one college, so every extract
+            -- carries the same per-student value as bot_goal1_students, its rate base.
+            CASE MIN(CASE f.first_gen_ind WHEN 'Y' THEN 1 WHEN 'N' THEN 2 ELSE 3 END)
+                     OVER (PARTITION BY t.stvterm_acyr_code, r.sfrstcr_pidm,
+                                        CASE WHEN SUBSTR(r.sfrstcr_camp_code, 1, 1) IN ('1', '2') THEN 1 ELSE 2 END)
+                WHEN 1 THEN 'Y'
+                WHEN 2 THEN 'N'
+                ELSE 'NULL'
+            END AS first_gen_ind,
             (CASE
                  WHEN d.spbpers_gndr_code IN ('0B', '1B', '2B', 'B')
                      THEN 'NB'
@@ -95,6 +113,8 @@ WITH
                 r.sfrstcr_pidm = f.svbsgpd_pidm
                     AND r.sfrstcr_term_code >= f.from_term
                     AND r.sfrstcr_term_code < f.to_term
+                    AND SUBSTR(f.svbsgpd_dicd_code, 3, 1) = SUBSTR(r.sfrstcr_camp_code, 1, 1)
+                    AND (f.svbsgpd_dicd_code = '863' OR f.from_term LIKE '%0')
                 )
             INNER JOIN stvterm t
                 ON (r.sfrstcr_term_code = t.stvterm_code)
@@ -121,12 +141,7 @@ SELECT
     a.term_code,
     a.pidm,
     a.crn,
-    CASE MIN(CASE a.first_gen_ind WHEN 'Y' THEN 1 WHEN 'N' THEN 2 ELSE 3 END)
-             OVER (PARTITION BY a.acyr_code, a.pidm)
-        WHEN 1 THEN 'Y'
-        WHEN 2 THEN 'N'
-        ELSE 'NULL'
-    END AS first_gen_ind,
+    a.first_gen_ind,
     a.gender,
     a.race_description,
     a.age
