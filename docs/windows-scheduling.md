@@ -72,7 +72,10 @@ exist and are structurally valid, but never print their values.
    ```
    The `dsn` values (`DWHDB_DB`, `REPT_DB`) are **TNS aliases**, resolved from
    `tnsnames.ora` (see #4). The author must copy this file over from the Mac (or
-   recreate it) — it cannot be generated from the repo.
+   recreate it) — it cannot be generated from the repo. A password can also be
+   `store:NAME`, an entry in Credential Manager of the account that runs the job
+   (README, Configure Oracle credentials). That needs `keyring` from
+   `requirements.txt`, which the box does not install by itself.
 
 3. **`.streamlit\secrets.toml`** — Tableau Cloud credentials (gitignored). `run.py`
    reads `SERVER`, `SITE_NAME`, `PAT_NAME`, `PAT_VALUE` at startup for the publish step.

@@ -2,6 +2,8 @@ import os
 import oracledb
 import logging
 import configparser
+import subprocess
+import sys
 from pathlib import Path
 
 # ==== LOGGING SETUP ====
@@ -56,16 +58,52 @@ def get_oracle_client_path():
 
 ORACLE_CLIENT_PATH = get_oracle_client_path()
 
+
+def _stored_password(name):
+    """Read the entry `name` of service dev-secrets from this computer's credential store:
+    Keychain on macOS, Credential Manager on Windows, KWallet or GNOME Keyring on Linux."""
+    value = None
+    problem = (
+        "there is no such entry in service dev-secrets, "
+        "or the store is locked (over SSH it usually is)"
+    )
+    if sys.platform == "win32":
+        import keyring
+
+        value = keyring.get_password("dev-secrets", name)
+    else:
+        if sys.platform == "darwin":
+            command = ["/usr/bin/security", "find-generic-password"]
+            command += ["-s", "dev-secrets", "-a", name, "-w"]
+        else:
+            command = ["secret-tool", "lookup", "service", "dev-secrets", "account", name]
+        try:
+            # The time limit is for a locked store, which waits for someone to answer its window.
+            result = subprocess.run(
+                command, capture_output=True, text=True, timeout=30, check=False
+            )
+            if result.returncode == 0:
+                value = result.stdout.rstrip("\n")
+        except subprocess.TimeoutExpired:
+            pass
+        except OSError as error:
+            problem = f"{command[0]} could not be run ({error.strerror})"
+    if not value:
+        raise ValueError(f"Could not read {name} from the credential store: {problem}.")
+    return value
+
+
 def read_config(section="dwhdb"):
+    """Return (username, password, dsn) for the given config.ini section. A password written as
+    store:NAME is read from the credential store; anything else is the password itself."""
     config = configparser.ConfigParser()
     config.read(CONFIG_PATH)
     if section not in config:
         raise ValueError(f"Section [{section}] not found in config file.")
-    return (
-        config[section]["username"],
-        config[section]["password"],
-        config[section]["dsn"]
-    )
+    password = config[section]["password"]
+    if password.startswith("store:"):
+        password = _stored_password(password.removeprefix("store:").strip())
+    return config[section]["username"], password, config[section]["dsn"]
 
 def init_oracle_client():
     try:

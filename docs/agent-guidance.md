@@ -89,7 +89,7 @@ Filter columns are part of the Hyper schema contract. `_download_and_read()`, `_
 
 ## Configuration
 
-- **Oracle credentials**: `src/pipeline/libs/config.ini` (gitignored; copy from `config.ini.template`)
+- **Oracle credentials**: `src/pipeline/libs/config.ini` (gitignored; copy from `config.ini.template`); `password = store:NAME` there takes the password from the OS credential store (README, Configure Oracle credentials)
 - **Tableau Cloud PAT**: `.streamlit/secrets.toml` (keys: `SERVER`, `SITE_NAME`, `PAT_NAME`, `PAT_VALUE`)
 - **Admin password**: `.streamlit/secrets.toml` under `[admin]` section (key: `password`)
 - **Email credentials**: `.streamlit/secrets.toml` under `[email]` section (Gmail SMTP for mass mailing)
