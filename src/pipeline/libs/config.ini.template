@@ -1,10 +1,11 @@
-# password is the password itself, or store:NAME to read it from the OS credential store.
+# Save each password in the OS credential store first, under the name after "store:" (README, Configure Oracle credentials).
+# Not recommended, but possible: the password itself instead of store:NAME.
 [dwhdb]
-username = YOUR_USERNAME
-password = YOUR_PASSWORD
-dsn = YOUR_DSN
+username =
+password = store:ORACLE_DB_PASSWORD
+dsn = DWHDB_DB
 
 [rept]
-username = YOUR_USERNAME
-password = YOUR_PASSWORD
-dsn = YOUR_DSN
+username =
+password = store:ORACLE_DB_PASSWORD
+dsn = REPT_DB
