@@ -18,7 +18,7 @@ pantab==5.3.0
 tableauserverclient==0.42
 nbformat==5.11.1
 ipywidgets==8.1.9
-pypdf==6.21.3
+pypdf==7.4.2
 xlsxwriter==3.3.0
 
 # Transitive dependencies, locked so a rebuild can't drift (e.g. pyarrow majors)
