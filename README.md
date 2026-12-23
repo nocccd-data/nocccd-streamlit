@@ -174,6 +174,18 @@ password = YOUR_PASSWORD
 dsn = YOUR_DSN
 ```
 
+To keep a password out of `config.ini`, save it in the computer's credential store and write its name instead, for
+example `password = store:ORACLE_DB_PASSWORD`. Each command asks for the password without showing it:
+
+| System | Save the entry `ORACLE_DB_PASSWORD` |
+|---|---|
+| macOS (Keychain) | `security add-generic-password -U -s dev-secrets -a ORACLE_DB_PASSWORD -w` |
+| Windows (Credential Manager) | `.venv\Scripts\python -m keyring set dev-secrets ORACLE_DB_PASSWORD` |
+| Linux (KWallet, GNOME Keyring) | `secret-tool store --label=ORACLE_DB_PASSWORD service dev-secrets account ORACLE_DB_PASSWORD` |
+
+The store has to be unlocked, so this does not work in a plain SSH session on macOS. Linux needs the `secret-tool`
+command (package `libsecret`, on Debian and Ubuntu `libsecret-tools`).
+
 ### Configure Tableau Cloud credentials
 
 Create `.streamlit/secrets.toml`:

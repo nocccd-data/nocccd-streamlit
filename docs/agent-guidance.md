@@ -89,7 +89,7 @@ Filter columns are part of the Hyper schema contract. `_download_and_read()`, `_
 
 ## Configuration
 
-- **Oracle credentials**: `src/pipeline/libs/config.ini` (gitignored; copy from `config.ini.template`)
+- **Oracle credentials**: `src/pipeline/libs/config.ini` (gitignored; copy from `config.ini.template`); `password = store:NAME` there takes the password from the OS credential store (README, Configure Oracle credentials)
 - **Tableau Cloud PAT**: `.streamlit/secrets.toml` (keys: `SERVER`, `SITE_NAME`, `PAT_NAME`, `PAT_VALUE`)
 - **Admin password**: `.streamlit/secrets.toml` under `[admin]` section (key: `password`)
 - **Email credentials**: `.streamlit/secrets.toml` under `[email]` section (Gmail SMTP for mass mailing)
@@ -102,7 +102,7 @@ Deployed to Streamlit Cloud at `nocccd.streamlit.app`. Pushes to `main` trigger 
 ## Key Constraints
 
 - `pantab` stays on 5.x (API differences between major versions). It moved 5.2.2 → 5.3.0 on 2026-10-27: extracts written by either version read back identically in both, through `_write_hyper` (checked on six datasets, including NULLs, times and an all-NULL column).
-- **`requirements.txt` is a full lock**: the 14 direct dependencies plus every transitive one (75 packages), at the exact versions the local `.venv` runs. While it was unpinned, the live app picked up a newer Streamlit whose selectbox no longer matched the theme CSS, and the sidebar dropdowns went white-on-white in light mode (noticed 2026-10-09). The lock was then moved deliberately to Streamlit 1.66, pandas 3, plotly 7 and pyarrow 26 on 2026-10-27, with the theme CSS fixed (see `docs/theme.md`). An unpinned rebuild would pull untested releases again.
+- **`requirements.txt` is a full lock**: the 15 direct dependencies plus every transitive one (81 packages), at the exact versions the local `.venv` runs. Six of them are for Windows only (`; sys_platform == "win32"`: `keyring` and what it needs), so a Mac or Linux `.venv` does not have them. While it was unpinned, the live app picked up a newer Streamlit whose selectbox no longer matched the theme CSS, and the sidebar dropdowns went white-on-white in light mode (noticed 2026-10-09). The lock was then moved deliberately to Streamlit 1.66, pandas 3, plotly 7 and pyarrow 26 on 2026-10-27, with the theme CSS fixed (see `docs/theme.md`). An unpinned rebuild would pull untested releases again.
   - **Who installs it:**
     - Streamlit Cloud, on every rebuild. Its Python version is set in the Cloud app settings, not in this repo. The lock assumes **3.13** (as in `.python-version`), and numpy/contourpy need ≥ 3.12.
     - `.github/workflows/mail-reports.yml` (Python 3.13).
@@ -111,7 +111,7 @@ Deployed to Streamlit Cloud at `nocccd.streamlit.app`. Pushes to `main` trigger 
   - **Dependabot alerts watch the lock.** Pinning makes them visible, and a locked version stays vulnerable until someone bumps it, so leave the alerts on. For a security bump, take each package's **highest** first patched version across all its open advisories, the smallest version that clears every one of them. For example, cryptography's advisories were patched in 46.0.6, 46.0.7, 48.0.1, 49.0.0 and 50.0.0, so it goes to 50.0.0, not 46.0.6. Bump those in `.venv` and regenerate (step 2 below). Check the diff: only the bumped packages should move.
   - **To upgrade**, in its own PR:
     1. Bump the direct pin(s) in `.venv` (`pip install <pkg>==<new>`).
-    2. Regenerate the lock from a fresh venv: install the direct pins with `-c <(.venv/bin/pip freeze)`, then `pip freeze`. Keep the direct/transitive sections.
+    2. Regenerate the lock from a fresh venv: install the direct pins with `-c <(.venv/bin/pip freeze)`, then `pip freeze`. Keep the direct/transitive sections. On a Mac or Linux `pip freeze` leaves out the six Windows-only lines: carry them over by hand, with their markers.
     3. Run `pytest` in a fresh venv with both files installed, and `pip-audit -r requirements.txt -r requirements-dev.txt --no-deps --disable-pip`. pip-audit is in neither file; install it in its own throwaway venv.
     4. Check every tab in both themes. For a Streamlit bump, also re-check the `theme.py` selectors (`docs/theme.md`).
     5. Reinstall on the Windows box.
