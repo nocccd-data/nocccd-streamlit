@@ -154,28 +154,8 @@ pip install -r requirements.txt
 
 ### Configure Oracle credentials (pipeline extraction)
 
-Copy the template and fill in your Oracle credentials:
-
-```bash
-cp src/pipeline/libs/config.ini.template src/pipeline/libs/config.ini
-```
-
-Edit `config.ini`:
-
-```ini
-[dwh]
-username = YOUR_USERNAME
-password = YOUR_PASSWORD
-dsn = YOUR_DSN
-
-[rept]
-username = YOUR_USERNAME
-password = YOUR_PASSWORD
-dsn = YOUR_DSN
-```
-
-To keep a password out of `config.ini`, save it in the computer's credential store and write its name instead, for
-example `password = store:ORACLE_DB_PASSWORD`. Each command asks for the password without showing it:
+Keep the database passwords in your computer's credential store. Save each one once; the command asks for it
+without showing it, and running it again replaces it:
 
 | System | Save the entry `ORACLE_DB_PASSWORD` |
 |---|---|
@@ -183,7 +163,26 @@ example `password = store:ORACLE_DB_PASSWORD`. Each command asks for the passwor
 | Windows (Credential Manager) | `.venv\Scripts\python -m keyring set dev-secrets ORACLE_DB_PASSWORD` |
 | Linux (KWallet, GNOME Keyring) | `secret-tool store --label=ORACLE_DB_PASSWORD service dev-secrets account ORACLE_DB_PASSWORD` |
 
-The store has to be unlocked, so this does not work in a plain SSH session on macOS. Linux needs the `secret-tool`
+Then copy the template and fill in your user name in both sections. It already names the entry:
+
+```bash
+cp src/pipeline/libs/config.ini.template src/pipeline/libs/config.ini
+```
+
+```ini
+[dwhdb]
+username = YOUR_USERNAME
+password = store:ORACLE_DB_PASSWORD
+dsn = DWHDB_DB
+
+[rept]
+username = YOUR_USERNAME
+password = store:ORACLE_DB_PASSWORD
+dsn = REPT_DB
+```
+
+A password typed straight into the file also works, but is not recommended: it stays there as plain text. You
+may need it for a script that runs over SSH on a Mac, where the Keychain is locked. Linux needs the `secret-tool`
 command (package `libsecret`, on Debian and Ubuntu `libsecret-tools`).
 
 ### Configure Tableau Cloud credentials
